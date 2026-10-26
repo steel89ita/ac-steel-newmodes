@@ -1,0 +1,1 @@
+A hotlap session where the sky never stays the same. Every time you cross the line, weather, time of day and sun direction roll to something new and blend in over a few seconds. Pick which of them change, the weather pool and the allowed time and sun ranges in the settings.

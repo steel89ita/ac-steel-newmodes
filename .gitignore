@@ -1,0 +1,20 @@
+# Whitelist: ignore everything at the root, then re-include what is tracked.
+/*
+
+!/.gitignore
+!/README.md
+!/TODO.md
+!/CLAUDE.md
+!/CHANGELOG.md
+
+# Tracked modes (add new mode folders here)
+!/sky-trial/
+!/time-rally/
+
+# Junk anywhere
+*.7z
+*.zip
+Thumbs.db
+.DS_Store
+.vscode/
+.claude/
