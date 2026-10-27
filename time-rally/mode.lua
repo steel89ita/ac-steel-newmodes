@@ -61,7 +61,11 @@ local cfg = ac.INIConfig.scriptSettings():mapSection('SETTINGS', {
   INFINITE = false,
   INFINITE_DECAY_PCT = 3,
   MAX_RUN_TIME_SECONDS = 1200,
-  COLLISION_TIME_PENALTY = 0,
+  AI_OVERRIDE = false,
+  AI_LEVEL_PCT = 90,
+  AI_AGGRESSION_PCT = 30,
+  AI_GRACE_SECONDS = 5,
+  COLLISION_TIME_PENALTY = 1,
   COLLISION_SCORE_PENALTY = 100,
   OFFTRACK_TIME_PENALTY = 0,
   OFFTRACK_PENALTY_COOLDOWN = 3,
@@ -157,10 +161,42 @@ function script.prepare(dt)
 end
 
 -- TRACK_DAY (needed for AI traffic/overtake bonus) ignores manifest START_TYPE=START and
--- always spawns the player in the pits, unlike HOTLAP/RACE. Force a teleport to the actual
--- starting grid instead, once, on the first frame. Requires [RULES]
--- ALLOW_PHYSICS_ALTERATIONS=1 in manifest.ini.
-local teleportedToStart = false
+-- always spawns the player in the pits, unlike HOTLAP/RACE. Teleport to the START_FROM spawn
+-- set right at script load, before the first frame (as Revenant does), so the car is never
+-- seen in the pits. Requires [RULES] ALLOW_PHYSICS_ALTERATIONS=1 in manifest.ini.
+-- CSP's script-settings parser tokenizes INI values on `_`, so `HOTLAP_START` arrives as
+-- `HOTLAP`; map it back to the full spawn-set name.
+local startFrom = ac.INIConfig.scriptSettings():get('SETTINGS', 'START_FROM', 'START')
+if startFrom == 'HOTLAP' then startFrom = ac.SpawnSet.HotlapStart end
+
+-- `physics.teleportCarTo(0, 'HOTLAP_START')` drops the car at garbage coordinates in
+-- TRACK_DAY-based modes on some tracks, so place it on the track's hotlap locator directly.
+local HOTLAP_LOCATOR_NAMES = { 'AC_HOTLAP_START_0', 'AC_HOTLAP_0', 'AC_HOTLAP_START' }
+local function teleportToHotlapStart()
+  for _, name in ipairs(HOTLAP_LOCATOR_NAMES) do
+    local node = ac.findNodes(name)
+    local t = node and #node > 0 and node:getWorldTransformationRaw()
+    if t then
+      local pos = vec3(t.row4.x, t.row4.y, t.row4.z)
+      local fwd = vec3(-t.row3.x, -t.row3.y, -t.row3.z)
+      -- Some locators float a few meters above the road; snap to the surface so AC doesn't
+      -- bail the car out to the pits.
+      local hit = vec3()
+      if physics.raycastTrack(pos + vec3(0, 5, 0), vec3(0, -1, 0), 20, hit) > 0 then pos = hit end
+      physics.setCarPosition(0, pos, fwd)
+      ac.log('Time Rally: start from hotlap locator ' .. name)
+      return true
+    end
+  end
+  ac.warn('Time Rally: no hotlap locator found, starting from the grid')
+  return false
+end
+
+if startFrom ~= ac.SpawnSet.HotlapStart or not teleportToHotlapStart() then
+  physics.teleportCarTo(0, ac.SpawnSet.Start)
+end
+
+local appliedStartConditions = false
 
 -- GT6-style launch: after a short settle on the grid, "3", "2", "1" one second apart, then
 -- "START". The car is held with forced brakes until START (you can still rev), so a jump
@@ -174,14 +210,16 @@ local countdown = nil -- { label = '3'|'2'|'1'|'START', age = seconds shown, dur
 
 -- Runs every frame before the start; returns true on the frame the run launches.
 local function updateLaunch(dt)
-  if not teleportedToStart then
-    teleportedToStart = true
-    physics.teleportCarTo(0, ac.SpawnSet.Start)
+  if not appliedStartConditions then
+    appliedStartConditions = true
     -- Track weather/time apply from the first frame of the session and are kept applied
     -- (effects:update) while waiting on the grid.
     effects:applyStartConditions()
   end
   effects:update(dt)
+  -- AI cars are ghosted from the grid on, so nothing can ram the car while it stands still.
+  overtakes:holdGhosts()
+  overtakes:tuneAI()
 
   launchTime = launchTime + dt
   local t = launchTime - COUNTDOWN_SETTLE
@@ -249,9 +287,12 @@ end
 -- Time Remaining is whole seconds, matching what the countdown showed. Perfect requires
 -- finishing the route without a single Hit Car or Course Out (in GT6's own breakdown
 -- Overtake Count == Max. Combo, i.e. the combo was never broken).
--- Infinite runs never finish, so they never score Time Remaining or Perfect.
-local function computeResults(finished)
-  local timeLeft = infinite and 0 or math.ceil(math.max(0, timer.timeRemaining))
+-- Infinite runs never finish, so they never score Time Remaining or Perfect. Neither do
+-- lost runs (back to the pits, wrecked car), which also get no medal.
+local LOST_REASONS = { pits = true, crashed = true }
+
+local function computeResults(finished, lost)
+  local timeLeft = (infinite or lost) and 0 or math.ceil(math.max(0, timer.timeRemaining))
   local perfect = finished and scoring.penaltyCount == 0
   local r = {
     score = math.floor(scoring.score),
@@ -274,11 +315,15 @@ local pendingEnd = nil
 
 local function endRun(reason, finished)
   ended = true
-  local r = computeResults(finished)
+  overtakes:releaseGhosts()
+  local lost = LOST_REASONS[reason] or false
+  local r = computeResults(finished, lost)
 
   local tierLabel = 'No Medal'
   if infinite then
     tierLabel = 'Infinite'
+  elseif lost then
+    tierLabel = 'No Medal'
   elseif r.total >= targets.gold then
     tierLabel = 'Gold'
   elseif r.total >= targets.silver then
@@ -292,9 +337,9 @@ local function endRun(reason, finished)
     bestScoreStorage[bestScoreKey] = r.total
   end
 
-  -- Infinite runs skip Time Remaining (always 0 at a timeout) and add how far they got.
+  -- Infinite and lost runs skip Time Remaining (always 0); infinite runs add how far they got.
   local message = 'Score: ' .. Format.thousands(r.score)
-    .. (infinite and '' or string.format('\nTime Remaining: %d x%s = %s', r.timeLeft, Format.thousands(cfg.TIME_REMAINING_POINTS), Format.thousands(r.timeLeftPoints)))
+    .. ((infinite or lost) and '' or string.format('\nTime Remaining: %d x%s = %s', r.timeLeft, Format.thousands(cfg.TIME_REMAINING_POINTS), Format.thousands(r.timeLeftPoints)))
     .. string.format('\nOvertake Count: %d x%s = %s', r.overtakes, Format.thousands(cfg.OVERTAKE_COUNT_POINTS), Format.thousands(r.overtakePoints))
     .. string.format('\nMax. Combo: %d x%s = %s', r.maxCombo, Format.thousands(cfg.MAX_COMBO_POINTS), Format.thousands(r.maxComboPoints))
     .. (r.perfect and ('\nPerfect: ' .. Format.thousands(r.perfectPoints)) or '')
@@ -311,6 +356,7 @@ local function endRun(reason, finished)
     reason = reason,
     tierLabel = tierLabel,
     infinite = infinite,
+    lost = lost,
     isNewBest = isNewBest,
     laps = lap - 1,
     distanceKm = distanceDriven / 1000,
