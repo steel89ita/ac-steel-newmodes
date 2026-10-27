@@ -5,6 +5,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-10-27
+
+### Added
+- Time Rally 0.3 (SkyTrial stays at 0.2, unchanged).
+- Time Rally: start menu before the run, in the results screen's style. Pick Standard or Infinite, the number of laps, the difficulty (slider, 0.5 to 2) and, on tracks with a Time Rally config, the track preset (or the default checkpoints). Checkpoints, medal targets and weather/time update live, then **Start Rally** starts the countdown. Works with mouse, keyboard, gamepad and wheel (paddles to select, steering to change, throttle to confirm, plus a bindable "Menu Confirm" button in the Time Rally settings). `START_MENU=0` skips it.
+
+### Changed
+- Time Rally: opponent strength and aggression (`AI_LEVEL_PCT`, `AI_AGGRESSION_PCT`) now always apply (`AI_OVERRIDE` on by default), instead of the launcher's AI values.
+- Time Rally: generated checkpoints get further apart at higher difficulty: +10% spacing at 2.0, -10% at 0.5 (linear either side of 1.0). Hand-placed checkpoints and a track's `checkpointCount` are unchanged.
+
+### Removed
+- Time Rally: removed from `settings.ini` (Content Manager): checkpoint spacing, difficulty, starting time, power penalty and its maximum, maximum run length, start menu toggle, laps, Infinite mode and Infinite decay. Mode, laps and difficulty are now picked in the start menu. Every value keeps its default in `mode.lua` and can still be added back to `settings.ini` by hand (`GATE_INTERVAL_M`, `DIFFICULTY_MULTIPLIER`, `STARTING_TIME`, `POWER_PENALTY_PER_100BHP`, `POWER_PENALTY_MAX`, `MAX_RUN_TIME_SECONDS`, `START_MENU`, `LAPS`, `INFINITE`, `INFINITE_DECAY_PCT`).
+- Time Rally: also removed from `settings.ini`, with their defaults kept in `mode.lua`: auto medal targets (`AUTO_TARGETS`), overtake bonus (`ENABLE_OVERTAKE_BONUS`), seconds per overtake (`OVERTAKE_TIME_BONUS`), overtake range (`OVERTAKE_RANGE_M`), AI override toggle (`AI_OVERRIDE`), AI grace seconds (`AI_GRACE_SECONDS`), seconds lost per Hit Car (`COLLISION_TIME_PENALTY`) and per Course Out (`OFFTRACK_TIME_PENALTY`), wheels off track for a Course Out (`OFFTRACK_MIN_WHEELS`), and seconds gained per half second of airtime (`JUMP_TIME_BONUS`).
+
 ## [0.2.0] - 2026-10-27
 
 ### Changed

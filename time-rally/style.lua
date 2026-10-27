@@ -1,5 +1,6 @@
 --[[
-  Shared GT6 look for the race HUD (hud.lua) and the results screen (results.lua): bundled
+  Shared GT6 look for the race HUD (hud.lua), the results screen (results.lua) and the start
+  menu (startmenu.lua): bundled
   Host Grotesk fonts, chrome numeral colours, medal tier colours and outlined text drawing.
 ]]
 
@@ -54,6 +55,40 @@ function Style.drawText(font, str, size, pos, color, alpha, s, gradientBottom)
     ui.dwriteDrawText(str, size, pos, rgbm(color.r, color.g, color.b, color.mult * alpha))
   end
   ui.popDWriteFont()
+end
+
+-- Full-screen helpers shared by the results screen (results.lua) and the start menu
+-- (startmenu.lua), both of which fade everything in with one alpha.
+
+function Style.withAlpha(c, alpha)
+  return rgbm(c.r, c.g, c.b, c.mult * alpha)
+end
+
+-- Style.drawText only fades plain text; gradient colours get the alpha baked in here so
+-- chrome numerals fade in too.
+function Style.drawFaded(font, str, size, pos, color, alpha, s, gradientBottom)
+  if gradientBottom then
+    Style.drawText(font, str, size, pos, Style.withAlpha(color, alpha), alpha, s, Style.withAlpha(gradientBottom, alpha))
+  else
+    Style.drawText(font, str, size, pos, color, alpha, s)
+  end
+end
+
+function Style.drawRight(font, str, size, rightX, centerY, color, alpha, s, gradientBottom)
+  local m = Style.measure(font, str, size)
+  Style.drawFaded(font, str, size, vec2(rightX - m.x, centerY - m.y * 0.5), color, alpha, s, gradientBottom)
+end
+
+function Style.drawCentered(font, str, size, cx, centerY, color, alpha, s, gradientBottom)
+  local m = Style.measure(font, str, size)
+  Style.drawFaded(font, str, size, vec2(cx - m.x * 0.5, centerY - m.y * 0.5), color, alpha, s, gradientBottom)
+  return m
+end
+
+-- Dark top-to-bottom backdrop behind a full-screen overlay.
+function Style.drawBackdrop(W, H, fade)
+  ui.drawRectFilledMultiColor(vec2(0, 0), vec2(W, H), rgbm(0, 0, 0, 0.6 * fade), rgbm(0, 0, 0, 0.6 * fade),
+    rgbm(0, 0, 0, 0.35 * fade), rgbm(0, 0, 0, 0.35 * fade))
 end
 
 return Style

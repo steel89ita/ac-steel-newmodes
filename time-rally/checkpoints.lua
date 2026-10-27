@@ -90,9 +90,18 @@ local function generateCount(count, cfg)
   return gates
 end
 
+-- Spacing multiplier for the difficulty: 1 at difficulty 1, +GATE_SPACING_DIFFICULTY_PCT at
+-- 2 and -GATE_SPACING_DIFFICULTY_PCT at 0.5, linear in between (clamped outside that range).
+local function difficultySpacingScale(cfg)
+  local d = cfg.DIFFICULTY_MULTIPLIER
+  local k = d >= 1 and math.min(1, d - 1) or -math.min(1, (1 - d) / 0.5)
+  return 1 + k * cfg.GATE_SPACING_DIFFICULTY_PCT / 100
+end
+
 -- Spacing-based generation rounds to a whole number of equal sections, so the last gate is
 -- always at the finish line instead of up to one interval short of it.
 local function generateByInterval(intervalM, cfg)
+  intervalM = intervalM * difficultySpacingScale(cfg)
   return generateCount(math.max(1, math.floor(sim.trackLengthM / intervalM + 0.5)), cfg)
 end
 
@@ -104,7 +113,8 @@ function Checkpoints.resetLap(gates)
   end
 end
 
-local function loadTrackOverrideJSON()
+-- The track's time-rally.json (parsed), or nil when there is none or it's broken.
+function Checkpoints.loadOverride()
   local trackId = ac.getTrackID()
   if not trackId then return nil end
   local path = ac.getFolder(ac.FolderID.ContentTracks) .. '/' .. trackId .. '/extension/time-rally.json'
@@ -121,9 +131,10 @@ local function loadTrackOverrideJSON()
   return result
 end
 
--- Returns: gates (ordered list), override (parsed JSON or nil, for start/targetScores/...)
-function Checkpoints.load(cfg)
-  local override = loadTrackOverrideJSON()
+-- Returns the ordered list of gates for a track config (Checkpoints.loadOverride), or for
+-- the generated default checkpoints when override is nil. Called again whenever the start
+-- menu switches preset.
+function Checkpoints.build(cfg, override)
   local gates
 
   if override and override.checkpoints and #override.checkpoints > 0 then
@@ -150,7 +161,7 @@ function Checkpoints.load(cfg)
     end
   end
 
-  return gates, override
+  return gates
 end
 
 -- Updates the signed distance for a gate and returns true exactly once, the frame the

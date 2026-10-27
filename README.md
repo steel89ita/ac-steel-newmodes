@@ -10,7 +10,7 @@ A hotlap session where the sky never stays the same. Every time you cross the li
 ### Time Rally (`time-rally`)
 Chase a countdown through a chain of checkpoints spread along the track. Every checkpoint extends your clock and adds to your score. Chain checkpoints quickly to build a combo multiplier and overtake traffic for bonus points. Colliding with traffic or cutting the grass costs time and breaks your combo. Traffic can't hit you for the first few seconds after START, so you're safe at a standing start. Going back to the pits or wrecking the car loses the run: no medal.
 
-Play a set number of laps, or Infinite mode: endless laps until the clock runs out, with time extensions that shrink the longer you drive. Medal targets are estimated from the route, unless the track's own config sets them. Tracks can also ship an `extension/time-rally.json` with hand-placed checkpoints and weather or time-of-day changes.
+Before the run, a start menu lets you pick the mode, laps, difficulty and track preset, with the checkpoints and medal targets updating live. It works with mouse, keyboard, gamepad or wheel. Play a set number of laps, or Infinite mode: endless laps until the clock runs out, with time extensions that shrink the longer you drive. Medal targets are estimated from the route, unless the track's own config sets them. Tracks can also ship an `extension/time-rally.json` with hand-placed checkpoints and weather or time-of-day changes.
 
 Inspired by Gran Turismo 6's "Sierra Time Rally".
 

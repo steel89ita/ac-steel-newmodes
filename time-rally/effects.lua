@@ -17,6 +17,11 @@
 local Effects = {}
 
 local DAY = 24 * 60 * 60
+
+-- The session's own time flow and sun heading, from before any track config touched them, so
+-- release() can hand them back when the start menu switches to a preset without effects.
+local sessionTimeMultiplier = ac.getSim().timeMultiplier
+local sessionSunHeading = ac.getRealTrackHeadingAngle()
 local DEFAULT_TRANSITION = 20
 
 -- Rain intensity per weather type, same values as sky-trial/mode.lua.
@@ -130,6 +135,22 @@ function Effects.new(override, cfg)
     end
     if st.sunHeadingDeg ~= nil and cfg.ALLOW_TIME_CHANGE then
       ac.setTrackCoordinatesDeg2(ac.getTrackCoordinatesDeg(), st.sunHeadingDeg)
+    end
+  end
+
+  -- Gives weather, time flow and sun back to the session. Called on the old instance when the
+  -- start menu (startmenu.lua) switches preset, before the new one applies its own conditions.
+  -- Time of day stays wherever this instance left it.
+  function self:release()
+    if controlWeather then
+      ac.overrideWeatherConditions(nil)
+    end
+    if controlTime then
+      ac.setWeatherTimeMultiplier(sessionTimeMultiplier)
+      local st = override and override.start
+      if st and st.sunHeadingDeg ~= nil then
+        ac.setTrackCoordinatesDeg2(ac.getTrackCoordinatesDeg(), sessionSunHeading)
+      end
     end
   end
 

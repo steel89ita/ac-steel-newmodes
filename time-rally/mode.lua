@@ -19,6 +19,7 @@ local Results = require('results')
 local Markers = require('markers')
 local Format = require('format')
 local Targets = require('targets')
+local StartMenu = require('startmenu')
 
 -- Defaults for every setting. settings.ini only lists the essentials Content Manager shows
 -- to the player; anything else here can still be overridden by adding it to settings.ini.
@@ -36,6 +37,9 @@ local cfg = ac.INIConfig.scriptSettings():mapSection('SETTINGS', {
   MAX_EXPECTED_TURN_DEG = 60,
   FIXED_TIME_BUFFER = 2,
   GATE_INTERVAL_M = 2500,
+  -- Generated checkpoint spacing grows by this % at difficulty 2 and shrinks by it at 0.5
+  -- (linear either side of 1), so harder runs also have to cover more road per extension.
+  GATE_SPACING_DIFFICULTY_PCT = 10,
   STARTING_TIME = 45,
   BASE_SCORE_PER_METER = 10,
   ENABLE_OVERTAKE_BONUS = 1,
@@ -61,10 +65,12 @@ local cfg = ac.INIConfig.scriptSettings():mapSection('SETTINGS', {
   INFINITE = false,
   INFINITE_DECAY_PCT = 3,
   MAX_RUN_TIME_SECONDS = 1200,
-  AI_OVERRIDE = false,
+  -- On by default: AI_LEVEL_PCT/AI_AGGRESSION_PCT win over the launcher's and AI Flood's values.
+  AI_OVERRIDE = true,
   AI_LEVEL_PCT = 90,
   AI_AGGRESSION_PCT = 30,
   AI_GRACE_SECONDS = 5,
+  START_MENU = true,
   COLLISION_TIME_PENALTY = 1,
   COLLISION_SCORE_PENALTY = 100,
   OFFTRACK_TIME_PENALTY = 0,
@@ -92,22 +98,35 @@ local bestScoreStorage = ac.storage({
 })
 
 local car = ac.getCar(0) or error()
+local sim = ac.getSim()
 
 -- No fuel consumption: long and infinite runs must never end on an empty tank.
 physics.setAssists({ fuelRate = 0 })
 
-local gates, override = Checkpoints.load(cfg)
-if override and override.difficultyMultiplier then
-  cfg.DIFFICULTY_MULTIPLIER = override.difficultyMultiplier
+-- Presets the start menu (startmenu.lua) cycles through: the generated default checkpoints,
+-- and the track's time-rally.json when there is one. More presets will extend this list.
+local trackOverride = Checkpoints.loadOverride()
+local presets = { { name = 'Default' } }
+if trackOverride then
+  presets[2] = { name = trackOverride.name or 'Track config', override = trackOverride }
 end
--- Laps: track config "laps" wins over settings.ini LAPS. The run finishes at the last
+local baseDifficulty = cfg.DIFFICULTY_MULTIPLIER
+
+-- Everything below is (re)set by configure() before the run, from the start menu's choices.
+-- Laps: a preset's "laps" wins over settings.ini LAPS. The run finishes at the last
 -- checkpoint (on the finish line) of the final lap. Infinite mode ignores laps and keeps
 -- going until the clock runs out, with no medal targets.
-local infinite = cfg.INFINITE
-local laps = math.max(1, math.floor((override and override.laps) or cfg.LAPS))
+local override, gates, infinite, laps, targets, bestScoreKey
 local lap = 1
-local targets = not infinite and Targets.resolve(cfg, gates, laps, override) or nil
-local bestScoreKey = infinite and 'bestScoreInfinite' or 'bestScore'
+
+local function presetLaps(preset)
+  return math.max(1, math.floor((preset.override and preset.override.laps) or cfg.LAPS))
+end
+
+-- A preset's "difficultyMultiplier" wins over settings.ini; the start menu can change it.
+local function presetDifficulty(preset)
+  return (preset.override and preset.override.difficultyMultiplier) or baseDifficulty
+end
 
 -- Car power as Content Manager shows it: the "bhp" spec in the car's ui/ui_car.json, which
 -- comes in many shapes ("570bhp", "1274 bhp", "500hp", "350+ bhp", "773 PS", "300 kW").
@@ -133,20 +152,61 @@ end
 -- POWER_PENALTY_MAX, then scaled by difficulty. Taken off the starting time and off every
 -- checkpoint's time extension (timer.lua).
 local carBhp = readCarBhp()
-local powerPenalty = math.min(cfg.POWER_PENALTY_MAX, cfg.POWER_PENALTY_PER_100BHP * carBhp / 100)
-  * math.max(0.1, cfg.DIFFICULTY_MULTIPLIER)
-ac.log(string.format('Time Rally: %s, %.0f bhp, power penalty %.1fs', ac.getCarID(0), carBhp, powerPenalty))
+local function computePowerPenalty()
+  return math.min(cfg.POWER_PENALTY_MAX, cfg.POWER_PENALTY_PER_100BHP * carBhp / 100)
+    * math.max(0.1, cfg.DIFFICULTY_MULTIPLIER)
+end
+local powerPenalty = computePowerPenalty()
 
 local hud = Hud.new(cfg, storage)
 local timer = Timer.new(cfg, Audio, powerPenalty)
 local scoring = Scoring.new(cfg, Audio, hud)
 local overtakes = Overtakes.new(cfg, scoring, timer, hud, Audio)
 local jumps = Jumps.new(cfg, scoring, timer, hud, Audio)
-local effects = Effects.new(override, cfg)
+local effects = Effects.new(nil, cfg) -- replaced by configure()
 local results = Results.new(cfg)
 local markers = Markers.new()
+local startMenu = StartMenu.new()
 
 local gateIndex = 1
+local appliedStartConditions = false
+
+-- Sets the run up for a start menu choice ({ infinite, laps, preset }), or for settings.ini
+-- alone without the menu. Runs before START only: checkpoints, targets, difficulty (a preset
+-- can override it, and the power penalty with it) and track weather/time all follow live.
+local function configure(choice)
+  local preset = presets[choice.preset]
+  override = preset.override
+  infinite = choice.infinite
+  laps = choice.laps
+  cfg.DIFFICULTY_MULTIPLIER = choice.difficulty
+  powerPenalty = computePowerPenalty()
+  timer:setPowerPenalty(powerPenalty)
+  gates = Checkpoints.build(cfg, override)
+  gateIndex = 1
+  lap = 1
+  targets = not infinite and Targets.resolve(cfg, gates, laps, override) or nil
+  bestScoreKey = infinite and 'bestScoreInfinite' or 'bestScore'
+
+  -- Start conditions apply from the first frame on (holdOnGrid); after that, a preset switch
+  -- hands the old preset's conditions back and applies the new ones right away.
+  if appliedStartConditions then effects:release() end
+  effects = Effects.new(override, cfg)
+  if appliedStartConditions then effects:applyStartConditions() end
+
+  ac.log(string.format('Time Rally: %s, %s, %d checkpoints, difficulty %.2f, %s, %.0f bhp, power penalty %.1fs',
+    preset.name, infinite and 'infinite' or (laps .. ' lap(s)'), #gates, cfg.DIFFICULTY_MULTIPLIER,
+    ac.getCarID(0), carBhp, powerPenalty))
+end
+
+local menuChoice = {
+  infinite = cfg.INFINITE,
+  preset = #presets,
+}
+menuChoice.laps = presetLaps(presets[menuChoice.preset])
+menuChoice.difficulty = presetDifficulty(presets[menuChoice.preset])
+configure(menuChoice)
+
 local offtrackCooldown = 0
 local offtrackSustainTime = 0
 local started = false
@@ -196,8 +256,6 @@ if startFrom ~= ac.SpawnSet.HotlapStart or not teleportToHotlapStart() then
   physics.teleportCarTo(0, ac.SpawnSet.Start)
 end
 
-local appliedStartConditions = false
-
 -- GT6-style launch: after a short settle on the grid, "3", "2", "1" one second apart, then
 -- "START". The car is held with forced brakes until START (you can still rev), so a jump
 -- start is impossible; on START the brakes release and the clock starts.
@@ -208,8 +266,8 @@ local launchTime = 0
 local lastCountdownStep = nil
 local countdown = nil -- { label = '3'|'2'|'1'|'START', age = seconds shown, duration }
 
--- Runs every frame before the start; returns true on the frame the run launches.
-local function updateLaunch(dt)
+-- Runs every frame before START, in the start menu and during the countdown.
+local function holdOnGrid(dt)
   if not appliedStartConditions then
     appliedStartConditions = true
     -- Track weather/time apply from the first frame of the session and are kept applied
@@ -220,6 +278,54 @@ local function updateLaunch(dt)
   -- AI cars are ghosted from the grid on, so nothing can ram the car while it stands still.
   overtakes:holdGhosts()
   overtakes:tuneAI()
+end
+
+-- Start menu (startmenu.lua), before the countdown: the car is held on the brakes and every
+-- change is set up live through configure(). Paddles shift gears while browsing, so the
+-- gear the car stood in is put back when it closes.
+local menuOpen = cfg.START_MENU
+local menuHook = nil
+local menuGear = nil
+
+local function openMenu()
+  menuGear = car.gear
+  startMenu:show(menuChoice, presets, function (choice, key)
+    if key == 'preset' then
+      choice.laps = presetLaps(presets[choice.preset])
+      choice.difficulty = presetDifficulty(presets[choice.preset])
+    end
+    configure(choice)
+  end)
+  menuHook = ui.onExclusiveHUD(function (mode)
+    if mode ~= 'game' or startMenu.done then return end
+    startMenu:draw({
+      trackName = ac.getTrackName(),
+      gateCount = #gates,
+      routeKm = gates[#gates].progress * sim.trackLengthM / 1000,
+      startingTime = timer.startingTime,
+      targets = targets,
+      bestScore = bestScoreStorage[bestScoreKey],
+    })
+    return true
+  end, true)
+end
+
+local function updateMenu(dt)
+  holdOnGrid(dt)
+  physics.forceUserBrakesFor(0.25, 1)
+  if not menuHook then openMenu() end
+  if not startMenu.done then return end
+  menuHook()
+  menuHook = nil
+  menuOpen = false
+  if menuGear and car.gear ~= menuGear then physics.engageGear(0, menuGear) end
+  ac.log(string.format('Time Rally: start menu closed (%s, %s)', presets[menuChoice.preset].name,
+    infinite and 'infinite' or (laps .. ' lap(s)')))
+end
+
+-- Runs every frame before the start; returns true on the frame the run launches.
+local function updateLaunch(dt)
+  holdOnGrid(dt)
 
   launchTime = launchTime + dt
   local t = launchTime - COUNTDOWN_SETTLE
@@ -398,6 +504,11 @@ function script.update(dt)
     return
   end
 
+  if menuOpen then
+    updateMenu(dt)
+    return
+  end
+
   if not started then
     if not updateLaunch(dt) then return end
     started = true
@@ -501,7 +612,7 @@ function script.draw3D()
 end
 
 function script.drawUI()
-  if ended then return end
+  if ended or menuOpen then return end
   hud:draw({
     gateProgress = gateProgress(),
     cfg = cfg,
@@ -534,5 +645,8 @@ ui.addSettings({ icon = 'res/settings-icon.png', name = 'Time Rally', size = { a
     ui.text(string.format('Targets (%s): %s / %s / %s', targets.source,
       Format.thousands(targets.bronze), Format.thousands(targets.silver), Format.thousands(targets.gold)))
   end
-  ui.text('(change these in Content Manager mode settings)')
+  ui.text('(mode, laps and difficulty are picked in the start menu)')
+  ui.separator()
+  ui.text('Start menu confirm button (e.g. a wheel button):')
+  StartMenu.confirmButton:control(vec2(240, 0))
 end)
