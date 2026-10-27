@@ -42,11 +42,15 @@ local HEADERS = {
   timeout = 'Time Up',
   crashed = 'Car Wrecked',
   maxDuration = 'Time Limit Reached',
-  pits = 'Returned to Pits',
+  pits = 'Out of track!',
 }
+-- Failed runs get their header in a red take on the count numerals' blue gradient.
+local FAILED = { timeout = true, crashed = true, pits = true }
 
 local COUNT_TOP = rgbm(0.78, 0.9, 1, 1)
 local COUNT_BOTTOM = rgbm(0.3, 0.58, 1, 1)
+local FAIL_TOP = rgbm(1, 0.8, 0.78, 1)
+local FAIL_BOTTOM = rgbm(1, 0.22, 0.18, 1)
 local MULT_COLOR = rgbm(0.86, 0.88, 0.92, 1)
 local BEST_COLOR = Style.TIERS[1].color
 
@@ -90,13 +94,13 @@ function Results.new(cfg)
   local skipped = false
   local padHeld = true
 
-  -- r: computeResults() table; meta: { reason, tierLabel, infinite, isNewBest, laps,
+  -- r: computeResults() table; meta: { reason, tierLabel, infinite, lost, isNewBest, laps,
   -- distanceKm, elapsed }.
   function self:show(r, meta)
     info = meta
     info.total = r.total
     rows = { { label = 'Score', points = r.score } }
-    if not meta.infinite then
+    if not meta.infinite and not meta.lost then
       rows[#rows + 1] = { label = 'Time Remaining', count = r.timeLeft, mult = cfg.TIME_REMAINING_POINTS, points = r.timeLeftPoints }
     end
     rows[#rows + 1] = { label = 'Overtake Count', count = r.overtakes, mult = cfg.OVERTAKE_COUNT_POINTS, points = r.overtakePoints }
@@ -189,8 +193,9 @@ function Results.new(cfg)
     local headerSize = 96 * s
     local headerStr = HEADERS[info.reason] or 'Results'
     local headerM = Style.measure(FONT_NUM, headerStr, headerSize)
+    local failed = FAILED[info.reason]
     drawText(FONT_NUM, headerStr, headerSize, vec2(cx - headerM.x * 0.5, 40 * s - (1 - fade) * 20 * s),
-      Style.CHROME_TOP, fade, s, Style.CHROME_BOTTOM)
+      failed and FAIL_TOP or Style.CHROME_TOP, fade, s, failed and FAIL_BOTTOM or Style.CHROME_BOTTOM)
 
     -- Breakdown rows.
     local rowsTop = 230 * s

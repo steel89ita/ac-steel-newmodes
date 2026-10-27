@@ -17,6 +17,8 @@
 
   A collision costs both score and clock time, and queues the exact "Hit Car" HUD wording
   confirmed from GT6_TimeRally2.mp4. Every rejected pass is logged with the reason.
+
+  Cars are non-colliding from the grid until AI_GRACE_SECONDS after START (see holdGhosts).
 ]]
 
 local Overtakes = {}
@@ -72,7 +74,60 @@ function Overtakes.new(cfg, scoring, timer, hud, audio)
     ac.log(string.format('Time Rally: overtook AI car #%d, %.1f m to the side', index, side))
   end
 
+  -- AI grace period: car-to-car collisions are disabled from the grid until AI_GRACE_SECONDS
+  -- after START, so a standing start can't get the player rammed. The cars stay visible and
+  -- keep driving. Both the player and every AI car are ghosted, and the flag is re-applied
+  -- every frame: AI Flood manages collisions on its own cars and would otherwise turn them
+  -- back on (setting it once per car still left contact at the start).
+  local graceLeft = self.cfg.AI_GRACE_SECONDS
+  local graceOver = graceLeft <= 0
+
+  function self:holdGhosts()
+    if graceOver then return end
+    for i = 0, sim.carsCount - 1 do
+      physics.disableCarCollisions(i, true)
+    end
+  end
+
+  -- Opponent strength/aggression override (AI_OVERRIDE). Applied once per AI slot and again
+  -- when an AI Flood slot is recycled (justJumped), which resets the car's AI settings.
+  local tuned = {} -- by AI car index
+
+  function self:tuneAI()
+    if not self.cfg.AI_OVERRIDE then return end
+    local level = math.saturateN(self.cfg.AI_LEVEL_PCT / 100)
+    -- A launcher's 100% aggression reads as 0.95 on the car (see SDK), so scale the same way.
+    local aggression = math.saturateN(self.cfg.AI_AGGRESSION_PCT / 100) * 0.95
+    for i = 1, sim.carsCount - 1 do
+      local car = ac.getCar(i)
+      if car and (not tuned[i] or car.justJumped) then
+        physics.setAILevel(i, level)
+        physics.setAIAggression(i, aggression)
+        tuned[i] = true
+      end
+    end
+  end
+
+  function self:releaseGhosts()
+    if graceOver then return end
+    graceOver = true
+    for i = 0, sim.carsCount - 1 do
+      physics.disableCarCollisions(i, false)
+    end
+  end
+
   function self:update(dt, player)
+    self:tuneAI()
+    if not graceOver then
+      graceLeft = graceLeft - dt
+      if graceLeft <= 0 then
+        self:releaseGhosts()
+        ac.log('Time Rally: AI grace period over, AI collisions enabled')
+      else
+        self:holdGhosts()
+      end
+    end
+
     if self.cfg.ENABLE_OVERTAKE_BONUS ~= 1 then return end
 
     for i = 1, sim.carsCount - 1 do
@@ -99,7 +154,7 @@ function Overtakes.new(cfg, scoring, timer, hud, audio)
 
         -- Hitting traffic costs score and clock time, but never ends the run on its own;
         -- only catastrophic engine damage (checked in mode.lua) does that.
-        if near and sameRoad and car.collidedWith == 1 and not state.collided then
+        if graceOver and near and sameRoad and car.collidedWith == 1 and not state.collided then
           scoring:onEvent('collision', -self.cfg.COLLISION_SCORE_PENALTY, 0, true)
           timer:applyPenalty(self.cfg.COLLISION_TIME_PENALTY)
           hud.addMessage('Hit Car', -1)
