@@ -10,7 +10,8 @@
     penalty back with speed;
   - every lap is driven, so distance, checkpoints, overtakes and Time Remaining grow with laps
     (the starting time and Perfect bonus don't, so targets grow less than proportionally);
-  - PAR_OVERTAKES_PER_KM overtakes, all in one unbroken combo, plus the Perfect bonus.
+  - PAR_OVERTAKES_PER_KM overtakes, all in one unbroken combo, plus the Perfect bonus;
+  - every Speed Bonus collected on every lap (par is fast enough on the straights).
   Gold = that par total; Silver/Bronze are GT6's Sierra ratios of Gold (1.0M and 0.7M of 1.2M).
 ]]
 
@@ -45,7 +46,7 @@ end
 -- Seconds the par run keeps on the clock through a section too tight for par pace.
 local PAR_MIN_MARGIN = 5
 
-local function estimate(cfg, gates, laps)
+local function estimate(cfg, gates, laps, speedBonusCount)
   local difficulty = math.max(0.1, cfg.DIFFICULTY_MULTIPLIER)
   local timeLeft = cfg.STARTING_TIME
   -- Sections where par pace would run out of time (typically the first one, on the starting
@@ -65,6 +66,7 @@ local function estimate(cfg, gates, laps)
       timeLeft = timeLeft + Timer.extension(cfg, gate, 0)
       prevProgress = gate.progress
     end
+    timeLeft = timeLeft + speedBonusCount * cfg.SPEED_BONUS_TIME
   end
 
   local routeM = gates[#gates].progress * sim.trackLengthM * laps
@@ -97,7 +99,7 @@ local function estimate(cfg, gates, laps)
 end
 
 -- Returns { bronze, silver, gold, source = 'track'|'auto'|'settings', par = estimate or nil }
-function Targets.resolve(cfg, gates, laps, override)
+function Targets.resolve(cfg, gates, laps, override, speedBonusCount)
   local t = override and override.targetScores
   if t and (t.bronze or t.silver or t.gold) then
     return {
@@ -109,7 +111,7 @@ function Targets.resolve(cfg, gates, laps, override)
   end
 
   if cfg.AUTO_TARGETS and #gates > 0 then
-    local par = estimate(cfg, gates, laps)
+    local par = estimate(cfg, gates, laps, speedBonusCount or 0)
     local step = cfg.TARGET_ROUND
     local result = {
       gold = roundTo(par.total, step),

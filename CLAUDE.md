@@ -4,7 +4,7 @@ Custom Assetto Corsa game modes (Lua, CSP `new-modes`). This repo lives at `asse
 
 ## Layout
 - `sky-trial/`: SkyTrial mode (`mode.lua`, `manifest.ini`, `settings.ini`, `description.txt`)
-- `time-rally/`: Time Rally mode, split into modules (`mode.lua` entry plus `hud`, `checkpoints`, `scoring`, `timer`, `effects`, ...), with `fonts/` and `res/` (audio)
+- `time-rally/`: Time Rally mode, split into modules (`mode.lua` entry plus `hud`, `checkpoints`, `speedbonuses`, `markers`, `scoring`, `timer`, `effects`, ...), with `fonts/` and `res/` (audio)
 
 Each mode folder needs `manifest.ini` (name, author, version, rules, tweaks) and `mode.lua`.
 

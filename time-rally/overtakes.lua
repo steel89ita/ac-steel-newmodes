@@ -4,9 +4,10 @@
   A pass is judged along the track, not around the player: each AI car's gap is the
   difference in AC's own spline position (car.splinePosition), in meters. An overtake counts
   when the player goes from behind a car to ahead of it while that car is alongside: within
-  ALONG_WINDOW_M along the track, OVERTAKE_RANGE_M to the side and at about the same height.
-  The player's heading doesn't matter, so wide lines, passes through the run-off and passing a
-  whole group in one move all count.
+  ALONG_WINDOW_M along the track and at about the same height, with the player anywhere on the
+  road or up to OVERTAKE_EDGE_MARGIN_M beyond either track edge (measured at the AI car's
+  spline position, so the window follows the real road width). The player's heading doesn't
+  matter, so wide lines, passes through the run-off and passing a whole group all count.
 
   Tunnels, bridges and crossing roads (e.g. Autumn Ring):
   - two cars at the same spot on different parts of the circuit have very different spline
@@ -37,6 +38,9 @@ local MAX_GAP_RATE = 150
 local COLLISION_RANGE_M = 10
 -- An AI car must be moving along the track at least this fast (m/s) for a pass to count.
 local MIN_AI_FORWARD_SPEED = 1
+-- Where the track has no usable width (same bounds and fallback as markers.lua), the road is
+-- taken as this many meters either side of the AI spline.
+local FALLBACK_HALF_WIDTH_M = 8
 
 local function newState()
   return { armed = false, collided = false, everOvertaken = false, prevGap = nil }
@@ -48,6 +52,27 @@ local function trackGap(player, car)
   local d = player.splinePosition - car.splinePosition
   if d > 0.5 then d = d - 1 elseif d < -0.5 then d = d + 1 end
   return d * sim.trackLengthM
+end
+
+-- Meters the player is beyond the road edge (0 while on the road), at the AI car's own spline
+-- position. trackCoordinateToWorld takes that progress directly, so a crossing road or a tunnel
+-- can't snap it to another part of the circuit the way a nearest-point lookup could.
+local function beyondEdge(player, car)
+  local p = car.splinePosition
+  local left = ac.trackCoordinateToWorld(vec3(-1, 0, p))
+  local right = ac.trackCoordinateToWorld(vec3(1, 0, p))
+  local ax, az = right.x - left.x, right.z - left.z
+  local width = math.sqrt(ax * ax + az * az)
+  if width < 2 or width > 60 then
+    local center = ac.trackProgressToWorldCoordinate(p)
+    local fwd = ac.trackProgressToWorldCoordinate(p + 2 / sim.trackLengthM) - center
+    fwd.y = 0
+    local across = fwd:cross(vec3(0, 1, 0)):normalize()
+    local lateral = math.abs(math.dot(player.position - center, across))
+    return math.max(0, lateral - FALLBACK_HALF_WIDTH_M)
+  end
+  local t = ((player.position.x - left.x) * ax + (player.position.z - left.z) * az) / (width * width)
+  return math.max(0, -t, t - 1) * width
 end
 
 local function forwardSpeed(car)
@@ -147,7 +172,9 @@ function Overtakes.new(cfg, scoring, timer, hud, audio)
         local horizontalSq = offset.x * offset.x + offset.z * offset.z
         local side = math.sqrt(math.max(0, horizontalSq - gap * gap))
         local sameRoad = math.abs(offset.y) < MAX_HEIGHT_DIFF_M
-        local alongside = math.abs(gap) < ALONG_WINDOW_M and side < self.cfg.OVERTAKE_RANGE_M and sameRoad
+        -- Only measured for cars already close along the track and on the same level.
+        local beyond = (math.abs(gap) < ALONG_WINDOW_M and sameRoad) and beyondEdge(player, car) or nil
+        local alongside = beyond ~= nil and beyond <= self.cfg.OVERTAKE_EDGE_MARGIN_M
         local near = car.position:closerToThan(player.position, COLLISION_RANGE_M)
         local respawned = state.prevGap ~= nil and dt > 0 and math.abs(gap - state.prevGap) > MAX_GAP_RATE * dt + 2
         state.prevGap = gap
@@ -185,7 +212,8 @@ function Overtakes.new(cfg, scoring, timer, hud, audio)
           -- Swinging wide while still behind keeps the car armed, so coming back into the
           -- window still counts; getting ahead out there doesn't.
           if state.armed and gap > PASS_MARGIN_M then
-            reject(i, string.format('passed outside the window (%.1f m to the side, %.1f m height difference)', side, offset.y))
+            reject(i, beyond and string.format('passed %.1f m beyond the track edge (window %g m)', beyond, self.cfg.OVERTAKE_EDGE_MARGIN_M)
+              or string.format('passed outside the window (%.1f m height difference, %.1f m along the track)', offset.y, gap))
             state.armed = false
           elseif math.abs(gap) >= ALONG_WINDOW_M or not sameRoad then
             state.armed = false

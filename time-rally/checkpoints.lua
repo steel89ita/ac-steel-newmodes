@@ -77,13 +77,48 @@ end
 
 Checkpoints.buildGate = buildGate
 
+local STRAIGHT_SAMPLE_M = 20
+local STRAIGHT_TURN_WINDOW_M = 80
+
+-- Progress where the straight right after the start line ends (0 if the line sits in a
+-- corner): walks the AI spline until the heading over STRAIGHT_TURN_WINDOW_M turns by more
+-- than SPEED_BONUS_STRAIGHT_MAX_TURN_DEG, the same test speedbonuses.lua uses for straights.
+-- Checked up to half a lap.
+function Checkpoints.firstStraightEnd(cfg)
+  local step = STRAIGHT_SAMPLE_M / sim.trackLengthM
+  local window = STRAIGHT_TURN_WINDOW_M / sim.trackLengthM
+  local maxTurn = math.rad(cfg.SPEED_BONUS_STRAIGHT_MAX_TURN_DEG)
+  local function dirAt(p)
+    local d = ac.trackProgressToWorldCoordinate(p + step) - ac.trackProgressToWorldCoordinate(p)
+    d.y = 0
+    return d:normalize()
+  end
+  local p = 0
+  while p < 0.5 do
+    local turn = math.acos(math.clamp(math.dot(dirAt(p), dirAt(p + window)), -1, 1))
+    if turn >= maxTurn then return p + window * 0.5 end
+    p = p + step
+  end
+  return 0.5
+end
+
+-- Clearance past the end of the first straight for a checkpoint moved off it.
+local FIRST_STRAIGHT_CLEARANCE_M = 50
+
 -- Splits the lap into `count` equal sections; the last gate sits just before the line so
--- it doesn't land exactly on progress 1.0 (where 0 and 1 meet on a circuit).
+-- it doesn't land exactly on progress 1.0 (where 0 and 1 meet on a circuit). A checkpoint
+-- that would fall on the first straight after the start line is moved to just past its end
+-- (the last one, on the finish line, always stays), as long as it stays before the next one.
 local function generateCount(count, cfg)
+  local firstEnd = Checkpoints.firstStraightEnd(cfg) + FIRST_STRAIGHT_CLEARANCE_M / sim.trackLengthM
   local gates = {}
   local prevProgress = nil
   for i = 1, count do
     local progress = math.min(i / count, 1 - 2 / sim.trackLengthM)
+    if i < count and progress < firstEnd and firstEnd < (i + 1) / count then
+      ac.log(string.format('Time Rally: checkpoint %d moved off the first straight, %.3f -> %.3f', i, progress, firstEnd))
+      progress = firstEnd
+    end
     gates[i] = buildGate(progress, prevProgress, cfg)
     prevProgress = progress
   end

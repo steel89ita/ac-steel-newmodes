@@ -20,6 +20,7 @@ local Markers = require('markers')
 local Format = require('format')
 local Targets = require('targets')
 local StartMenu = require('startmenu')
+local SpeedBonuses = require('speedbonuses')
 
 -- Defaults for every setting. settings.ini only lists the essentials Content Manager shows
 -- to the player; anything else here can still be overridden by adding it to settings.ini.
@@ -44,7 +45,20 @@ local cfg = ac.INIConfig.scriptSettings():mapSection('SETTINGS', {
   BASE_SCORE_PER_METER = 10,
   ENABLE_OVERTAKE_BONUS = 1,
   OVERTAKE_TIME_BONUS = 1,
-  OVERTAKE_RANGE_M = 15,
+  -- A pass counts anywhere on the road plus this many meters beyond either track edge.
+  OVERTAKE_EDGE_MARGIN_M = 10,
+  -- Speed Bonuses (speedbonuses.lua): seconds for crossing one at SPEED_BONUS_MIN_KMH or more;
+  -- one per SPEED_BONUS_KM_PER_BONUS of track (1 to SPEED_BONUS_MAX), on straights of at
+  -- least SPEED_BONUS_MIN_STRAIGHT_M, SPEED_BONUS_MIN_GAP_M apart.
+  SPEED_BONUS_TIME = 1,
+  SPEED_BONUS_MIN_KMH = 150,
+  SPEED_BONUS_KM_PER_BONUS = 10,
+  SPEED_BONUS_MAX = 3,
+  SPEED_BONUS_MIN_STRAIGHT_M = 300,
+  SPEED_BONUS_MIN_GAP_M = 2000,
+  -- Automatic bonuses closer than this to a checkpoint or the start line are left out.
+  SPEED_BONUS_MIN_CHECKPOINT_GAP_M = 500,
+  SPEED_BONUS_STRAIGHT_MAX_TURN_DEG = 4,
   TIME_REMAINING_POINTS = 10000,
   OVERTAKE_COUNT_POINTS = 5000,
   MAX_COMBO_POINTS = 2000,
@@ -165,7 +179,9 @@ local overtakes = Overtakes.new(cfg, scoring, timer, hud, Audio)
 local jumps = Jumps.new(cfg, scoring, timer, hud, Audio)
 local effects = Effects.new(nil, cfg) -- replaced by configure()
 local results = Results.new(cfg)
-local markers = Markers.new()
+local markers = Markers.new(Markers.CHECKPOINT)
+local speedBonuses = SpeedBonuses.new(cfg, timer, hud, Audio)
+local speedMarkers = Markers.new(Markers.SPEED_BONUS)
 local startMenu = StartMenu.new()
 
 local gateIndex = 1
@@ -183,9 +199,10 @@ local function configure(choice)
   powerPenalty = computePowerPenalty()
   timer:setPowerPenalty(powerPenalty)
   gates = Checkpoints.build(cfg, override)
+  speedBonuses:build(override, gates)
   gateIndex = 1
   lap = 1
-  targets = not infinite and Targets.resolve(cfg, gates, laps, override) or nil
+  targets = not infinite and Targets.resolve(cfg, gates, laps, override, #speedBonuses.list) or nil
   bestScoreKey = infinite and 'bestScoreInfinite' or 'bestScore'
 
   -- Start conditions apply from the first frame on (holdOnGrid); after that, a preset switch
@@ -323,6 +340,30 @@ local function updateMenu(dt)
     infinite and 'infinite' or (laps .. ' lap(s)')))
 end
 
+-- Forced brakes only act on the player's own input, so if the AI drives the player's car
+-- (autopilot) during the countdown it's held with the AI's own stop counter and a zero
+-- throttle limit too, both released at START.
+local aiHeldAtLaunch = false
+
+local function holdCarForLaunch()
+  -- Short windows refreshed every frame, so nothing can stay stuck on.
+  physics.forceUserBrakesFor(0.25, 1)
+  if car.isAIControlled then
+    physics.setAIStopCounter(0, 0.25)
+    physics.setAIThrottleLimit(0, 0)
+    aiHeldAtLaunch = true
+  end
+end
+
+local function releaseCarForLaunch()
+  physics.forceUserBrakesFor(0)
+  if aiHeldAtLaunch then
+    physics.setAIStopCounter(0, 0)
+    physics.setAIThrottleLimit(0, 1)
+    aiHeldAtLaunch = false
+  end
+end
+
 -- Runs every frame before the start; returns true on the frame the run launches.
 local function updateLaunch(dt)
   holdOnGrid(dt)
@@ -330,14 +371,13 @@ local function updateLaunch(dt)
   launchTime = launchTime + dt
   local t = launchTime - COUNTDOWN_SETTLE
   if t >= 3 * COUNTDOWN_STEP then
-    physics.forceUserBrakesFor(0)
+    releaseCarForLaunch()
     countdown = { label = 'START', age = 0, duration = START_SHOW_SECONDS }
     Audio.announce('Start')
     return true
   end
 
-  -- Short forced-brake window refreshed every frame, so it can never stay stuck on.
-  physics.forceUserBrakesFor(0.25, 1)
+  holdCarForLaunch()
   if t >= 0 then
     local step = math.floor(t / COUNTDOWN_STEP)
     if step ~= lastCountdownStep then
@@ -455,8 +495,8 @@ local function endRun(reason, finished)
       lap - 1, distanceDriven / 1000, ac.lapTimeToString(timer.elapsedRunTime * 1e3))
   end
 
-  ac.log(string.format('Time Rally run ended: %s, total %s (score %s, time %d, overtakes %d, max combo %d, penalties %d, perfect %s)',
-    reason, Format.thousands(r.total), Format.thousands(r.score), r.timeLeft, r.overtakes, r.maxCombo, scoring.penaltyCount, tostring(r.perfect)))
+  ac.log(string.format('Time Rally run ended: %s, total %s (score %s, time %d, overtakes %d, max combo %d, speed bonuses %d, penalties %d, perfect %s)',
+    reason, Format.thousands(r.total), Format.thousands(r.score), r.timeLeft, r.overtakes, r.maxCombo, speedBonuses.collected, scoring.penaltyCount, tostring(r.perfect)))
 
   results:show(r, {
     reason = reason,
@@ -533,6 +573,7 @@ function script.update(dt)
   effects:update(dt)
   overtakes:update(dt, car)
   jumps:update(dt, car)
+  speedBonuses:update(dt, car)
 
   -- Continuous base score: confirmed from GT6 footage (score climbs steadily while
   -- driving, independent of checkpoints/overtakes -- roughly 10 points per meter, measured
@@ -581,6 +622,7 @@ function script.update(dt)
         lap = lap + 1
         gateIndex = 1
         Checkpoints.resetLap(gates)
+        speedBonuses:resetLap()
         hud.addMessage((not infinite and lap == laps) and 'Final Lap' or string.format('Lap %d', lap), 1)
         ac.log(string.format('Time Rally: lap %d begins%s', lap, infinite and string.format(', bonus scale %.2f', timer.bonusScale) or ('/' .. laps)))
       end
@@ -609,6 +651,10 @@ end
 function script.draw3D()
   if ended or not storage.showMarkers then return end
   markers:draw(gates[gateIndex], car.position)
+  -- Every Speed Bonus not yet crossed this lap; draw() fades them in by distance.
+  for _, bonus in ipairs(speedBonuses.list) do
+    if not bonus.crossed then speedMarkers:draw(bonus, car.position) end
+  end
 end
 
 function script.drawUI()
@@ -632,7 +678,7 @@ end
 ui.addSettings({ icon = 'res/settings-icon.png', name = 'Time Rally', size = { automatic = true } }, function()
   storage.showHud = ui.checkbox('Show HUD', storage.showHud)
   storage.showPopups = ui.checkbox('Show popups', storage.showPopups)
-  storage.showMarkers = ui.checkbox('Show checkpoint markers', storage.showMarkers)
+  storage.showMarkers = ui.checkbox('Show checkpoint and speed bonus markers', storage.showMarkers)
   ui.separator()
   ui.text(string.format('Difficulty multiplier: %.2f', cfg.DIFFICULTY_MULTIPLIER))
   ui.text(string.format('Car power: %.0f bhp, penalty %.1fs per checkpoint', carBhp, powerPenalty))

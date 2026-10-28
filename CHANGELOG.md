@@ -5,6 +5,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Added
+- Time Rally: Speed Bonuses. Crossing one at 150 km/h or more adds 1 second (`SPEED_BONUS_TIME`, `SPEED_BONUS_MIN_KMH`); they pay again every lap and keep their full time in Infinite. They are placed automatically late on the longest straights, one per 10 km of track (1 to 3: three on a 27 km track, one on short courses), at least 500 m from any checkpoint or the start line (`SPEED_BONUS_MIN_CHECKPOINT_GAP_M`; a bonus with no such spot is left out) and 2 km from each other, never on the first straight after the start line, and shown with a light blue speedometer sign on both sides of the road. A track's `time-rally.json` can place them by hand (`speedBonuses`, with an optional `minSpeedKmh` each; `[]` turns them off) or set how many to place (`speedBonusCount`). Auto medal targets count them. The announcer plays `res/speed_bonus.mp3` once it's added.
+
+### Changed
+- Time Rally: an overtake now counts anywhere on the road plus 10 m beyond either track edge (`OVERTAKE_EDGE_MARGIN_M`), measured from the real road width where the AI car is, instead of within a fixed 15 m to the side of it (`OVERTAKE_RANGE_M`, removed). Tunnels, bridges and crossing roads are still ignored.
+- Time Rally: a generated checkpoint that would fall on the first straight after the start line is moved to just past its end (when that keeps it before the next checkpoint). The last checkpoint, on the finish line, and hand-placed checkpoints are unchanged.
+- Time Rally: the 3-2-1 countdown also holds the car when the AI is driving it (autopilot), not only under your own controls; it's released at START as usual.
+- Time Rally: a missing announcer clip is skipped (logged once) instead of trying to play it.
+
 ## [0.3.0] - 2026-10-27
 
 ### Added
