@@ -1,0 +1,9 @@
+{
+  "name": "Midnight Highway",
+  "checkpointCount": 3,
+  "start": {
+    "time": "00:30",
+    "timeMultiplier": 1,
+    "weather": "Clear"
+  }
+}

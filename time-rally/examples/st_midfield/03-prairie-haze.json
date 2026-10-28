@@ -1,0 +1,9 @@
+{
+  "name": "Prairie Haze",
+  "checkpointCount": 3,
+  "start": {
+    "time": "13:00",
+    "timeMultiplier": 10,
+    "weather": "Haze"
+  }
+}

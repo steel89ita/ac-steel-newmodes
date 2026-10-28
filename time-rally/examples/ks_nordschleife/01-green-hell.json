@@ -1,0 +1,28 @@
+{
+  "name": "Green Hell",
+  "laps": 1,
+  "difficultyMultiplier": 1.2,
+  "checkpointCount": 10,
+  "start": {
+    "time": "09:00",
+    "timeMultiplier": 10,
+    "weather": "FewClouds"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 3,
+      "weather": "Mist",
+      "transitionSeconds": 30
+    },
+    {
+      "checkpoint": 5,
+      "weather": "BrokenClouds",
+      "transitionSeconds": 40
+    },
+    {
+      "checkpoint": 8,
+      "weather": "FewClouds",
+      "transitionSeconds": 40
+    }
+  ]
+}

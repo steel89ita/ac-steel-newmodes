@@ -1,9 +1,9 @@
 --[[
-  Per-track weather / time-of-day / sun control from the track's time-rally.json, adapted
+  Per-track weather / time-of-day / sun control from the selected track preset, adapted
   from sky-trial/mode.lua: AC's own clock is frozen (ac.setWeatherTimeMultiplier(0)) and this
   module drives the time of day itself through ac.overrideSimTimestamp every frame, and blends
-  weather through ac.overrideWeatherConditions. Without a JSON, or without any weather/time
-  fields in it, nothing is overridden and the session's own conditions are left alone.
+  weather through ac.overrideWeatherConditions. With Custom (no preset config), or without any
+  weather/time fields in it, nothing is overridden and the session's own conditions are left alone.
 
   Event fields (in "start" or in a "checkpointEvents" entry):
     weather            ac.WeatherType name, e.g. "Clear", "Fog", "Mist", "LightRain"
@@ -18,8 +18,8 @@ local Effects = {}
 
 local DAY = 24 * 60 * 60
 
--- The session's own time flow and sun heading, from before any track config touched them, so
--- release() can hand them back when the start menu switches to a preset without effects.
+-- The session's own time flow and sun heading, from before any track preset touched them, so
+-- release() can hand them back when the start menu switches to a preset without effects (or Custom).
 local sessionTimeMultiplier = ac.getSim().timeMultiplier
 local sessionSunHeading = ac.getRealTrackHeadingAngle()
 local DEFAULT_TRANSITION = 20
@@ -57,9 +57,9 @@ local function parseWeather(name)
   return t
 end
 
-local function mentions(override, key)
-  if override.start and override.start[key] ~= nil then return true end
-  for _, list in ipairs({ override.checkpointEvents or {}, override.checkpoints or {} }) do
+local function mentions(config, key)
+  if config.start and config.start[key] ~= nil then return true end
+  for _, list in ipairs({ config.checkpointEvents or {}, config.checkpoints or {} }) do
     for _, ev in ipairs(list) do
       if ev[key] ~= nil then return true end
     end
@@ -68,13 +68,13 @@ local function mentions(override, key)
 end
 
 -- cfg.ALLOW_WEATHER_CHANGE / cfg.ALLOW_TIME_CHANGE (Content Manager toggles) let the player
--- keep their own session weather or time even when the track config defines changes.
-function Effects.new(override, cfg)
+-- keep their own session weather or time even when the track preset defines changes.
+function Effects.new(config, cfg)
   local self = {}
   local sim = ac.getSim()
-  local controlWeather = cfg.ALLOW_WEATHER_CHANGE and override ~= nil and mentions(override, 'weather')
-  local controlTime = cfg.ALLOW_TIME_CHANGE and override ~= nil
-    and (mentions(override, 'time') or mentions(override, 'timeMultiplier'))
+  local controlWeather = cfg.ALLOW_WEATHER_CHANGE and config ~= nil and mentions(config, 'weather')
+  local controlTime = cfg.ALLOW_TIME_CHANGE and config ~= nil
+    and (mentions(config, 'time') or mentions(config, 'timeMultiplier'))
 
   local conds, wetness, water
   local weather
@@ -127,7 +127,7 @@ function Effects.new(override, cfg)
     if controlTime then
       ac.setWeatherTimeMultiplier(0)
     end
-    local st = override and override.start
+    local st = config and config.start
     if not st then return end
     apply(st, 0)
     if controlWeather and st.weather ~= nil then
@@ -147,7 +147,7 @@ function Effects.new(override, cfg)
     end
     if controlTime then
       ac.setWeatherTimeMultiplier(sessionTimeMultiplier)
-      local st = override and override.start
+      local st = config and config.start
       if st and st.sunHeadingDeg ~= nil then
         ac.setTrackCoordinatesDeg2(ac.getTrackCoordinatesDeg(), sessionSunHeading)
       end

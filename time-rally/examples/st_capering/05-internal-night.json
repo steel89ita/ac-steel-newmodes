@@ -1,0 +1,15 @@
+{
+  "name": "Internal Night",
+  "layouts": [
+    "internal1",
+    "internal2"
+  ],
+  "laps": 8,
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 2,
+  "start": {
+    "time": "22:00",
+    "timeMultiplier": 1,
+    "weather": "Clear"
+  }
+}

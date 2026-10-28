@@ -1,0 +1,17 @@
+{
+  "name": "Dolce Vita",
+  "layouts": [
+    "a",
+    "a_rev",
+    "w",
+    "w_rev",
+    "e",
+    "e_rev"
+  ],
+  "checkpointCount": 3,
+  "start": {
+    "time": "18:30",
+    "timeMultiplier": 40,
+    "weather": "Clear"
+  }
+}

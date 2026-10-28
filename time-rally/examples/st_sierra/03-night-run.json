@@ -1,0 +1,10 @@
+{
+  "name": "Night Run",
+  "difficultyMultiplier": 1.0,
+  "checkpointCount": 10,
+  "start": {
+    "time": "22:00",
+    "timeMultiplier": 1,
+    "weather": "Clear"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "name": "Lakeside Morning",
+  "layouts": [
+    "a",
+    "a_rev",
+    "w",
+    "w_rev",
+    "e",
+    "e_rev"
+  ],
+  "laps": 3,
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 3,
+  "start": {
+    "time": "08:30",
+    "timeMultiplier": 20,
+    "weather": "Mist"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 2,
+      "weather": "Haze",
+      "transitionSeconds": 40
+    },
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "FewClouds",
+      "transitionSeconds": 40
+    },
+    {
+      "lap": 3,
+      "checkpoint": 1,
+      "weather": "Clear",
+      "transitionSeconds": 40
+    }
+  ]
+}

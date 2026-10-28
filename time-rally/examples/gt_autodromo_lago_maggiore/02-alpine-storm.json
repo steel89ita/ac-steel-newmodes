@@ -1,0 +1,34 @@
+{
+  "name": "Alpine Storm",
+  "layouts": [
+    "a",
+    "a_rev"
+  ],
+  "laps": 2,
+  "difficultyMultiplier": 1.0,
+  "checkpointCount": 4,
+  "start": {
+    "time": "16:00",
+    "timeMultiplier": 10,
+    "weather": "OvercastClouds"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 3,
+      "weather": "LightRain",
+      "transitionSeconds": 30
+    },
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "Thunderstorm",
+      "transitionSeconds": 20
+    },
+    {
+      "lap": 2,
+      "checkpoint": 3,
+      "weather": "Rain",
+      "transitionSeconds": 40
+    }
+  ]
+}

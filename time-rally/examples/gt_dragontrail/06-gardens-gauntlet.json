@@ -1,0 +1,16 @@
+{
+  "name": "Gardens Gauntlet",
+  "layouts": [
+    "2garden",
+    "2gardenr"
+  ],
+  "laps": 5,
+  "difficultyMultiplier": 1.4,
+  "checkpointCount": 4,
+  "speedBonusCount": 1,
+  "start": {
+    "time": "12:00",
+    "timeMultiplier": 10,
+    "weather": "Clear"
+  }
+}

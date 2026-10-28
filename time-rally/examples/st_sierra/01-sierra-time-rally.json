@@ -1,0 +1,34 @@
+{
+  "_notes": [
+    "Time Rally track preset. One file per preset in the track's extension/time-rally/ folder, shown in filename order. Keys starting with '_' are ignored.",
+    "name: shown on the preset's tile. thumbnail: image file next to this one (default: same name as this file, .png or .jpg).",
+    "layouts: only show this preset on these layout folders, e.g. [\"a\", \"a_rev\"]; leave it out to show it on every layout.",
+    "infinite, laps, difficultyMultiplier: lock the start menu's Mode, Laps and Difficulty to these values; leave one out to let the player choose.",
+    "checkpointCount: splits the lap into N equal sections (no hand-placed positions).",
+    "start: applied instantly when the run begins.",
+    "checkpointEvents: applied when crossing checkpoint N (1-based), blended over transitionSeconds; optional lap: N (default 1).",
+    "speedBonuses: hand-placed Speed Bonuses, e.g. [{ \"progress\": 0.31 }, { \"progress\": 0.62, \"minSpeedKmh\": 200 }]; [] turns them off. speedBonusCount: N placed automatically on the longest straights. Without either: 1 per 10 km (1 to 3).",
+    "targetScores: { \"bronze\": N, \"silver\": N, \"gold\": N } instead of the estimated medal targets.",
+    "weather: Clear, FewClouds, ScatteredClouds, BrokenClouds, OvercastClouds, Fog, Mist, Haze, Drizzle, LightRain, Rain, HeavyRain, Thunderstorm, LightSnow, Snow.",
+    "time: time of day as HH:MM. timeMultiplier: how fast time of day flows from then on (1 = real time). sunHeadingDeg (start only): sun heading in degrees."
+  ],
+
+  "name": "Sierra Time Rally",
+  "laps": 1,
+  "difficultyMultiplier": 1.2,
+  "checkpointCount": 12,
+  "start": {
+    "time": "08:00",
+    "timeMultiplier": 20,
+    "transitionSeconds": 30,
+    "weather": "FewClouds"
+  },
+
+  "checkpointEvents": [
+    { "checkpoint": 2, "weather": "OvercastClouds" },
+    { "checkpoint": 4, "weather": "Mist" },
+    { "checkpoint": 6, "weather": "BrokenClouds" },
+    { "checkpoint": 8, "weather": "FewClouds" },
+    { "checkpoint": 10, "weather": "Clear" }
+  ]
+}

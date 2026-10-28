@@ -21,6 +21,7 @@ local Format = require('format')
 local Targets = require('targets')
 local StartMenu = require('startmenu')
 local SpeedBonuses = require('speedbonuses')
+local Presets = require('presets')
 
 -- Defaults for every setting. settings.ini only lists the essentials Content Manager shows
 -- to the player; anything else here can still be overridden by adding it to settings.ini.
@@ -106,41 +107,60 @@ local storage = ac.storage({
   showMarkers = true,
 })
 
-local bestScoreStorage = ac.storage({
-  bestScore = 0,
-  bestScoreInfinite = 0,
-})
-
 local car = ac.getCar(0) or error()
 local sim = ac.getSim()
+-- Track and layout, for per-track storage keys ("st_sierra", "gt_dragontrail/3").
+local trackId = ac.getTrackFullID('/') or 'unknown'
 
 -- No fuel consumption: long and infinite runs must never end on an empty tank.
 physics.setAssists({ fuelRate = 0 })
 
--- Presets the start menu (startmenu.lua) cycles through: the generated default checkpoints,
--- and the track's time-rally.json when there is one. More presets will extend this list.
-local trackOverride = Checkpoints.loadOverride()
-local presets = { { name = 'Default' } }
-if trackOverride then
-  presets[2] = { name = trackOverride.name or 'Track config', override = trackOverride }
+-- Presets the start menu (startmenu.lua) picks from: Custom (generated checkpoints) first,
+-- then the track's own presets from its extension/time-rally/ folder (presets.lua).
+local presets = Presets.load()
+
+-- Best score per track, preset and Standard/Infinite, and best Standard medal per track and
+-- preset (shown on the preset's tile). Single-value storages, created on first use.
+local storedValues = {}
+local function stored(key, default)
+  if not storedValues[key] then storedValues[key] = ac.storage(key, default) end
+  return storedValues[key]
 end
-local baseDifficulty = cfg.DIFFICULTY_MULTIPLIER
+
+local MEDAL_RANK = { Bronze = 1, Silver = 2, Gold = 3 }
+for _, preset in ipairs(presets) do
+  preset.medal = stored('bestMedal:' .. trackId .. '/' .. preset.id, ''):get()
+end
+
+-- The player's own Mode, Laps and Difficulty: used wherever the selected preset doesn't set
+-- them, and kept while browsing presets that do.
+local free = {
+  infinite = cfg.INFINITE,
+  laps = math.max(1, math.floor(cfg.LAPS)),
+  difficulty = cfg.DIFFICULTY_MULTIPLIER,
+}
+
+-- Fills a start menu choice's mode, laps and difficulty from its preset where the preset
+-- sets them (those rows are locked in the menu), and from the player's own values otherwise.
+local function resolveChoice(choice)
+  local config = presets[choice.preset].config or {}
+  -- A preset with laps is always a Standard run (Presets.locks locks Mode too).
+  if config.laps then
+    choice.infinite = false
+  elseif config.infinite ~= nil then
+    choice.infinite = config.infinite == true
+  else
+    choice.infinite = free.infinite
+  end
+  choice.laps = config.laps and math.max(1, math.floor(config.laps)) or free.laps
+  choice.difficulty = config.difficultyMultiplier or free.difficulty
+end
 
 -- Everything below is (re)set by configure() before the run, from the start menu's choices.
--- Laps: a preset's "laps" wins over settings.ini LAPS. The run finishes at the last
--- checkpoint (on the finish line) of the final lap. Infinite mode ignores laps and keeps
--- going until the clock runs out, with no medal targets.
-local override, gates, infinite, laps, targets, bestScoreKey
+-- The run finishes at the last checkpoint (on the finish line) of the final lap. Infinite
+-- mode ignores laps and keeps going until the clock runs out, with no medal targets.
+local preset, gates, infinite, laps, targets, bestScore
 local lap = 1
-
-local function presetLaps(preset)
-  return math.max(1, math.floor((preset.override and preset.override.laps) or cfg.LAPS))
-end
-
--- A preset's "difficultyMultiplier" wins over settings.ini; the start menu can change it.
-local function presetDifficulty(preset)
-  return (preset.override and preset.override.difficultyMultiplier) or baseDifficulty
-end
 
 -- Car power as Content Manager shows it: the "bhp" spec in the car's ui/ui_car.json, which
 -- comes in many shapes ("570bhp", "1274 bhp", "500hp", "350+ bhp", "773 PS", "300 kW").
@@ -187,28 +207,28 @@ local startMenu = StartMenu.new()
 local gateIndex = 1
 local appliedStartConditions = false
 
--- Sets the run up for a start menu choice ({ infinite, laps, preset }), or for settings.ini
--- alone without the menu. Runs before START only: checkpoints, targets, difficulty (a preset
--- can override it, and the power penalty with it) and track weather/time all follow live.
+-- Sets the run up for a start menu choice ({ preset, infinite, laps, difficulty }), or for
+-- settings.ini alone without the menu. Runs before START only: checkpoints, targets,
+-- difficulty (and the power penalty with it) and track weather/time all follow live.
 local function configure(choice)
-  local preset = presets[choice.preset]
-  override = preset.override
+  preset = presets[choice.preset]
+  local config = preset.config
   infinite = choice.infinite
   laps = choice.laps
   cfg.DIFFICULTY_MULTIPLIER = choice.difficulty
   powerPenalty = computePowerPenalty()
   timer:setPowerPenalty(powerPenalty)
-  gates = Checkpoints.build(cfg, override)
-  speedBonuses:build(override, gates)
+  gates = Checkpoints.build(cfg, config)
+  speedBonuses:build(config, gates)
   gateIndex = 1
   lap = 1
-  targets = not infinite and Targets.resolve(cfg, gates, laps, override, #speedBonuses.list) or nil
-  bestScoreKey = infinite and 'bestScoreInfinite' or 'bestScore'
+  targets = not infinite and Targets.resolve(cfg, gates, laps, config, #speedBonuses.list) or nil
+  bestScore = stored('bestScore:' .. trackId .. '/' .. preset.id .. '/' .. (infinite and 'infinite' or 'standard'), 0)
 
   -- Start conditions apply from the first frame on (holdOnGrid); after that, a preset switch
   -- hands the old preset's conditions back and applies the new ones right away.
   if appliedStartConditions then effects:release() end
-  effects = Effects.new(override, cfg)
+  effects = Effects.new(config, cfg)
   if appliedStartConditions then effects:applyStartConditions() end
 
   ac.log(string.format('Time Rally: %s, %s, %d checkpoints, difficulty %.2f, %s, %.0f bhp, power penalty %.1fs',
@@ -216,12 +236,13 @@ local function configure(choice)
     ac.getCarID(0), carBhp, powerPenalty))
 end
 
-local menuChoice = {
-  infinite = cfg.INFINITE,
-  preset = #presets,
-}
-menuChoice.laps = presetLaps(presets[menuChoice.preset])
-menuChoice.difficulty = presetDifficulty(presets[menuChoice.preset])
+-- Starts on the preset last picked on this track, else the track's first preset, else Custom.
+local lastPreset = stored('lastPreset:' .. trackId, '')
+local menuChoice = { preset = math.min(2, #presets) }
+for i, p in ipairs(presets) do
+  if p.id == lastPreset:get() then menuChoice.preset = i end
+end
+resolveChoice(menuChoice)
 configure(menuChoice)
 
 local offtrackCooldown = 0
@@ -273,10 +294,11 @@ if startFrom ~= ac.SpawnSet.HotlapStart or not teleportToHotlapStart() then
   physics.teleportCarTo(0, ac.SpawnSet.Start)
 end
 
--- GT6-style launch: after a short settle on the grid, "3", "2", "1" one second apart, then
--- "START". The car is held with forced brakes until START (you can still rev), so a jump
--- start is impossible; on START the brakes release and the clock starts.
-local COUNTDOWN_SETTLE = 1.5
+-- GT6-style launch: "Get Ready" and a short settle on the grid, then "3", "2", "1" one second
+-- apart, then "START". The car is held with forced brakes until START (you can still rev), so
+-- a jump start is impossible; on START the brakes release and the clock starts.
+-- The settle is long enough for "Get Ready" (~1.9 s of voice) to finish before "3".
+local COUNTDOWN_SETTLE = 2.3
 local COUNTDOWN_STEP = 1
 local START_SHOW_SECONDS = 1
 local launchTime = 0
@@ -308,10 +330,17 @@ local function openMenu()
   menuGear = car.gear
   startMenu:show(menuChoice, presets, function (choice, key)
     if key == 'preset' then
-      choice.laps = presetLaps(presets[choice.preset])
-      choice.difficulty = presetDifficulty(presets[choice.preset])
+      resolveChoice(choice)
+    elseif key == 'mode' then
+      free.infinite = choice.infinite
+    elseif key == 'laps' then
+      free.laps = choice.laps
+    elseif key == 'difficulty' then
+      free.difficulty = choice.difficulty
     end
     configure(choice)
+  end, function (choice)
+    return Presets.locks(presets[choice.preset])
   end)
   menuHook = ui.onExclusiveHUD(function (mode)
     if mode ~= 'game' or startMenu.done then return end
@@ -321,7 +350,7 @@ local function openMenu()
       routeKm = gates[#gates].progress * sim.trackLengthM / 1000,
       startingTime = timer.startingTime,
       targets = targets,
-      bestScore = bestScoreStorage[bestScoreKey],
+      bestScore = bestScore:get(),
     })
     return true
   end, true)
@@ -335,8 +364,9 @@ local function updateMenu(dt)
   menuHook()
   menuHook = nil
   menuOpen = false
+  lastPreset:set(preset.id)
   if menuGear and car.gear ~= menuGear then physics.engageGear(0, menuGear) end
-  ac.log(string.format('Time Rally: start menu closed (%s, %s)', presets[menuChoice.preset].name,
+  ac.log(string.format('Time Rally: start menu closed (%s, %s)', preset.name,
     infinite and 'infinite' or (laps .. ' lap(s)')))
 end
 
@@ -368,6 +398,7 @@ end
 local function updateLaunch(dt)
   holdOnGrid(dt)
 
+  if launchTime == 0 then Audio.announce('GetReady') end
   launchTime = launchTime + dt
   local t = launchTime - COUNTDOWN_SETTLE
   if t >= 3 * COUNTDOWN_STEP then
@@ -478,9 +509,13 @@ local function endRun(reason, finished)
     tierLabel = 'Bronze'
   end
 
-  local isNewBest = r.total > (bestScoreStorage[bestScoreKey] or 0)
+  local isNewBest = r.total > (bestScore:get() or 0)
   if isNewBest then
-    bestScoreStorage[bestScoreKey] = r.total
+    bestScore:set(r.total)
+  end
+  if MEDAL_RANK[tierLabel] and MEDAL_RANK[tierLabel] > (MEDAL_RANK[preset.medal] or 0) then
+    preset.medal = tierLabel
+    stored('bestMedal:' .. trackId .. '/' .. preset.id, ''):set(tierLabel)
   end
 
   -- Infinite and lost runs skip Time Remaining (always 0); infinite runs add how far they got.
@@ -669,7 +704,7 @@ function script.drawUI()
     lap = lap,
     laps = laps,
     infinite = infinite,
-    bestScore = bestScoreStorage[bestScoreKey],
+    bestScore = bestScore:get(),
     targets = targets,
     countdown = countdown,
   })
@@ -691,7 +726,8 @@ ui.addSettings({ icon = 'res/settings-icon.png', name = 'Time Rally', size = { a
     ui.text(string.format('Targets (%s): %s / %s / %s', targets.source,
       Format.thousands(targets.bronze), Format.thousands(targets.silver), Format.thousands(targets.gold)))
   end
-  ui.text('(mode, laps and difficulty are picked in the start menu)')
+  ui.text(string.format('Preset: %s', preset.name))
+  ui.text('(preset, mode, laps and difficulty are picked in the start menu)')
   ui.separator()
   ui.text('Start menu confirm button (e.g. a wheel button):')
   StartMenu.confirmButton:control(vec2(240, 0))

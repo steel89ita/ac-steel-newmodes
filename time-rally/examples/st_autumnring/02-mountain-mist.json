@@ -1,0 +1,29 @@
+{
+  "name": "Mountain Mist",
+  "checkpointCount": 2,
+  "start": {
+    "time": "07:00",
+    "timeMultiplier": 15,
+    "weather": "Fog"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "Mist",
+      "transitionSeconds": 40
+    },
+    {
+      "lap": 3,
+      "checkpoint": 1,
+      "weather": "Haze",
+      "transitionSeconds": 40
+    },
+    {
+      "lap": 4,
+      "checkpoint": 1,
+      "weather": "Clear",
+      "transitionSeconds": 60
+    }
+  ]
+}

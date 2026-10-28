@@ -4,7 +4,7 @@
   courses). They can be crossed in any order, once per lap, and pay again every lap. Like
   overtake and jump seconds, they are not scaled down in infinite mode.
 
-  Placement, in order of precedence (from the track's time-rally.json, same as checkpoints):
+  Placement, in order of precedence (from the track preset's config, same as checkpoints):
   - "speedBonuses": [ { "progress": 0.31 }, { "progress": 0.62, "minSpeedKmh": 200 } ] places
     them by hand (an empty list turns them off);
   - "speedBonusCount": N places N automatically;
@@ -120,13 +120,13 @@ function SpeedBonuses.new(cfg, timer, hud, audio)
     collected = 0,
   }
 
-  -- (Re)builds the bonuses for a track config, after its checkpoints (mode.lua configure()).
-  function self:build(override, gates)
+  -- (Re)builds the bonuses for a track preset's config, after its checkpoints (mode.lua configure()).
+  function self:build(config, gates)
     local defs
-    if override and type(override.speedBonuses) == 'table' then
-      defs = override.speedBonuses
+    if config and type(config.speedBonuses) == 'table' then
+      defs = config.speedBonuses
     else
-      local count = (override and override.speedBonusCount)
+      local count = (config and config.speedBonusCount)
         or math.clamp(math.floor(sim.trackLengthM / 1000 / cfg.SPEED_BONUS_KM_PER_BONUS + 0.5), 1, cfg.SPEED_BONUS_MAX)
       defs = autoPlace(cfg, gates, math.max(0, math.floor(count)))
     end

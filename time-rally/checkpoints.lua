@@ -2,7 +2,7 @@
   Checkpoint/gate system for Time Rally.
 
   Gates are generated as lines across the track at fixed intervals along the AI spline
-  (or loaded from an optional per-track JSON override), and crossing detection reuses the
+  (or placed by the selected track preset, presets.lua), and crossing detection reuses the
   signed-distance-to-line technique from rally/mode.lua's timingLine() helper.
 ]]
 
@@ -148,46 +148,28 @@ function Checkpoints.resetLap(gates)
   end
 end
 
--- The track's time-rally.json (parsed), or nil when there is none or it's broken.
-function Checkpoints.loadOverride()
-  local trackId = ac.getTrackID()
-  if not trackId then return nil end
-  local path = ac.getFolder(ac.FolderID.ContentTracks) .. '/' .. trackId .. '/extension/time-rally.json'
-  if not io.fileExists(path) then return nil end
-
-  -- A present-but-broken file (e.g. a missing comma) must not be skipped silently: the run
-  -- would quietly fall back to default checkpoints with no weather/time changes.
-  local ok, result = pcall(function() return JSON.parse(io.load(path) or '') end)
-  if not ok or type(result) ~= 'table' then
-    ac.warn('Time Rally: ' .. path .. ' could not be parsed (check JSON syntax), using defaults')
-    return nil
-  end
-  ac.log('Time Rally: loaded track config ' .. path)
-  return result
-end
-
--- Returns the ordered list of gates for a track config (Checkpoints.loadOverride), or for
--- the generated default checkpoints when override is nil. Called again whenever the start
--- menu switches preset.
-function Checkpoints.build(cfg, override)
+-- Returns the ordered list of gates for a track preset's config (presets.lua), or the
+-- generated checkpoints when config is nil (Custom). Called again whenever the start menu
+-- switches preset.
+function Checkpoints.build(cfg, config)
   local gates
 
-  if override and override.checkpoints and #override.checkpoints > 0 then
+  if config and config.checkpoints and #config.checkpoints > 0 then
     gates = {}
     local prevProgress = nil
-    for i, cp in ipairs(override.checkpoints) do
+    for i, cp in ipairs(config.checkpoints) do
       gates[i] = buildGate(cp.progress, prevProgress, cfg, cp)
       prevProgress = cp.progress
     end
-  elseif override and override.checkpointCount then
-    gates = generateCount(math.max(1, math.floor(override.checkpointCount)), cfg)
+  elseif config and config.checkpointCount then
+    gates = generateCount(math.max(1, math.floor(config.checkpointCount)), cfg)
   else
-    local intervalM = (override and override.gateIntervalM) or cfg.GATE_INTERVAL_M
+    local intervalM = (config and config.gateIntervalM) or cfg.GATE_INTERVAL_M
     gates = generateByInterval(intervalM, cfg)
   end
 
   -- Events keyed by checkpoint number (1-based), for when positions aren't hand-placed.
-  for _, ev in ipairs(override and override.checkpointEvents or {}) do
+  for _, ev in ipairs(config and config.checkpointEvents or {}) do
     local gate = gates[ev.checkpoint]
     if gate then
       table.insert(gate.events, ev)
