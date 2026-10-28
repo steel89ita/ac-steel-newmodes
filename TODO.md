@@ -8,6 +8,8 @@
 ## SkyTrial
 - [ ] Playtest on several tracks and weather pools
 - [ ] Document every option in `settings.ini`
+- [ ] Playtest the start menu with a wheel and a gamepad
+- [ ] Check the pill's azimuth against the real sun on a few tracks (noon should read about 180° in the northern hemisphere)
 
 ## Time Rally
 - [ ] Playtest checkpoint placement, time extension and combo balance
