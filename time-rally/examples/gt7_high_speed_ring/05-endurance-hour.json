@@ -1,0 +1,35 @@
+{
+  "name": "Endurance Hour",
+  "layouts": [
+    "normalendu",
+    "reverseendu"
+  ],
+  "laps": 10,
+  "difficultyMultiplier": 1.2,
+  "checkpointCount": 3,
+  "start": {
+    "time": "13:00",
+    "timeMultiplier": 60,
+    "weather": "FewClouds"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 4,
+      "checkpoint": 1,
+      "weather": "BrokenClouds",
+      "transitionSeconds": 60
+    },
+    {
+      "lap": 7,
+      "checkpoint": 1,
+      "weather": "LightRain",
+      "transitionSeconds": 40
+    },
+    {
+      "lap": 9,
+      "checkpoint": 1,
+      "weather": "Clear",
+      "transitionSeconds": 60
+    }
+  ]
+}

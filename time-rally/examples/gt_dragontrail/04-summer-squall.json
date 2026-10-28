@@ -1,0 +1,36 @@
+{
+  "name": "Summer Squall",
+  "layouts": [
+    "1seaside",
+    "1seasider",
+    "2garden",
+    "2gardenr"
+  ],
+  "laps": 2,
+  "difficultyMultiplier": 1.0,
+  "checkpointCount": 4,
+  "start": {
+    "time": "14:00",
+    "timeMultiplier": 5,
+    "weather": "BrokenClouds"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 3,
+      "weather": "Rain",
+      "transitionSeconds": 30
+    },
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "HeavyRain",
+      "transitionSeconds": 20
+    },
+    {
+      "lap": 2,
+      "checkpoint": 4,
+      "weather": "Clear",
+      "transitionSeconds": 60
+    }
+  ]
+}

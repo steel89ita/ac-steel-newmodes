@@ -3,7 +3,7 @@
   site (timer/overtakes/jumps/scoring/mode) already exists and adding a clip is one line here.
 
   Named events in use: 'TimeExtended', 'Overtake', 'JumpBonus', 'SpeedBonus', 'ComboLost',
-  'Countdown3', 'Countdown2', 'Countdown1', 'Start'. A clip whose file isn't in res/ yet is
+  'GetReady', 'Countdown3', 'Countdown2', 'Countdown1', 'Start'. A clip whose file isn't in res/ yet is
   skipped (logged once) until it's added.
 ]]
 
@@ -22,6 +22,7 @@ local CLIPS = {
   JumpBonus = 'res/jump_bonus.mp3',
   SpeedBonus = 'res/speed_bonus.mp3',
   ComboLost = 'res/combo_lost.mp3',
+  GetReady = 'res/get_ready.mp3',
   Countdown3 = 'res/3.mp3',
   Countdown2 = 'res/2.mp3',
   Countdown1 = 'res/1.mp3',

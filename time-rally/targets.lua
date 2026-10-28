@@ -1,5 +1,5 @@
 --[[
-  Bronze/Silver/Gold medal targets. A track's targetScores always win; otherwise, with
+  Bronze/Silver/Gold medal targets. A track preset's targetScores always win; otherwise, with
   AUTO_TARGETS on, they're estimated from the route; otherwise the TARGET_* settings apply.
 
   The estimate simulates a "par" run over the real checkpoints and sums it like the results
@@ -99,8 +99,8 @@ local function estimate(cfg, gates, laps, speedBonusCount)
 end
 
 -- Returns { bronze, silver, gold, source = 'track'|'auto'|'settings', par = estimate or nil }
-function Targets.resolve(cfg, gates, laps, override, speedBonusCount)
-  local t = override and override.targetScores
+function Targets.resolve(cfg, gates, laps, config, speedBonusCount)
+  local t = config and config.targetScores
   if t and (t.bronze or t.silver or t.gold) then
     return {
       bronze = t.bronze or cfg.TARGET_BRONZE,

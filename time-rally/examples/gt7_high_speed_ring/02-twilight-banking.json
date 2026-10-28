@@ -1,0 +1,23 @@
+{
+  "name": "Twilight Banking",
+  "layouts": [
+    "normal",
+    "normalendu",
+    "reverse",
+    "reverseendu"
+  ],
+  "checkpointCount": 3,
+  "start": {
+    "time": "17:30",
+    "timeMultiplier": 40,
+    "weather": "Clear"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "FewClouds",
+      "transitionSeconds": 60
+    }
+  ]
+}

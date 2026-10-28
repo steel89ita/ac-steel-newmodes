@@ -1,0 +1,42 @@
+{
+  "name": "Typhoon Warning",
+  "layouts": [
+    "normal",
+    "normalendu",
+    "reverse",
+    "reverseendu"
+  ],
+  "laps": 4,
+  "difficultyMultiplier": 1.0,
+  "checkpointCount": 3,
+  "start": {
+    "time": "14:00",
+    "timeMultiplier": 5,
+    "weather": "OvercastClouds"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 3,
+      "weather": "Rain",
+      "transitionSeconds": 30
+    },
+    {
+      "lap": 2,
+      "checkpoint": 2,
+      "weather": "HeavyRain",
+      "transitionSeconds": 20
+    },
+    {
+      "lap": 3,
+      "checkpoint": 1,
+      "weather": "Thunderstorm",
+      "transitionSeconds": 20
+    },
+    {
+      "lap": 4,
+      "checkpoint": 1,
+      "weather": "LightRain",
+      "transitionSeconds": 40
+    }
+  ]
+}

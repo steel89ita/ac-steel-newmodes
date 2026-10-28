@@ -1,0 +1,18 @@
+{
+  "name": "Flat Out",
+  "layouts": [
+    "normal",
+    "normalendu",
+    "reverse",
+    "reverseendu"
+  ],
+  "laps": 3,
+  "difficultyMultiplier": 1.3,
+  "checkpointCount": 3,
+  "speedBonusCount": 2,
+  "start": {
+    "time": "12:00",
+    "timeMultiplier": 10,
+    "weather": "Clear"
+  }
+}

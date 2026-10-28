@@ -1,0 +1,43 @@
+{
+  "name": "Ocean Storm",
+  "layouts": [
+    "full1",
+    "full2",
+    "north1",
+    "north2",
+    "south1",
+    "south2"
+  ],
+  "laps": 2,
+  "difficultyMultiplier": 1.0,
+  "checkpointCount": 4,
+  "start": {
+    "time": "14:00",
+    "timeMultiplier": 5,
+    "weather": "BrokenClouds"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 2,
+      "weather": "Rain",
+      "transitionSeconds": 30
+    },
+    {
+      "checkpoint": 4,
+      "weather": "HeavyRain",
+      "transitionSeconds": 20
+    },
+    {
+      "lap": 2,
+      "checkpoint": 2,
+      "weather": "Thunderstorm",
+      "transitionSeconds": 20
+    },
+    {
+      "lap": 2,
+      "checkpoint": 4,
+      "weather": "Drizzle",
+      "transitionSeconds": 40
+    }
+  ]
+}

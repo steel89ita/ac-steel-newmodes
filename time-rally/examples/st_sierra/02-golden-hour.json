@@ -1,0 +1,14 @@
+{
+  "name": "Golden Hour",
+  "laps": 1,
+  "checkpointCount": 12,
+  "start": {
+    "time": "17:45",
+    "timeMultiplier": 30,
+    "weather": "Clear"
+  },
+
+  "checkpointEvents": [
+    { "checkpoint": 9, "weather": "Haze", "transitionSeconds": 40 }
+  ]
+}

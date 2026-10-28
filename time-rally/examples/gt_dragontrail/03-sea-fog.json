@@ -1,0 +1,28 @@
+{
+  "name": "Sea Fog",
+  "checkpointCount": 3,
+  "start": {
+    "time": "06:15",
+    "timeMultiplier": 15,
+    "weather": "Fog"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 2,
+      "weather": "Mist",
+      "transitionSeconds": 40
+    },
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "Haze",
+      "transitionSeconds": 40
+    },
+    {
+      "lap": 3,
+      "checkpoint": 1,
+      "weather": "Clear",
+      "transitionSeconds": 60
+    }
+  ]
+}

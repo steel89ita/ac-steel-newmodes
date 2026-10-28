@@ -4,19 +4,25 @@
 
                         Time Rally
                       <track name>
-            Mode     [ Standard | Infinite ]
-            Laps     [-]       3       [+]
-      Difficulty     [=========|------]  1.20
-          Preset     [ <   Track config   > ]       (only with more than one preset)
-     ------------------------------------------------
+     ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
      12 checkpoints per lap  ·  30.0 km  ·  Starting time 41s
           Bronze 700,000  ·  Silver 1,000,000  ·  Gold 1,200,000
+                       Best 1,104,220
+            - - - - - - - - - - - - - - - - - -           (only with track presets)
+       [<] [Custom] [Preset] [Preset] [Preset] [>]        (arrows with more than 4 tiles)
+            Mode     [ Standard | Infinite ]
+            Laps     [-]       3       [+]     PRESET     (locked by the preset)
+      Difficulty     [=========|------]  1.20
 
                      [  Start Rally  ]
 
+  Custom (generated checkpoints, every option free) is the first tile, followed by the track
+  presets (presets.lua); four are shown at a time and the arrows scroll through the rest. A preset locks the rows it sets: they
+  show its value, dimmed, and the focus skips them.
+
   Every change calls onChange right away, so mode.lua rebuilds the checkpoints, targets and
   track conditions live. One focus cursor goes over the rows, driven by any device:
-  - mouse: hover to focus, click to use;
+  - mouse: hover to focus, click to use, wheel over the tiles to scroll them;
   - keyboard: arrows, Enter/Space;
   - gamepad: D-pad, A;
   - wheel (whatever is bound in AC): gear down/up to move, a steering flick to change, the
@@ -27,6 +33,7 @@
 
 local Format = require('format')
 local Style = require('style')
+local Presets = require('presets')
 
 local StartMenu = {}
 
@@ -52,9 +59,20 @@ local UI_SCALE = 0.85
 -- back under STEER_RELEASE before the next one.
 local STEER_PRESS = 0.35
 local STEER_RELEASE = 0.15
+-- Preset tiles: square, this many visible at a time (Custom included).
+local TILE = 160
+local TILE_GAP = 20
+local VISIBLE_PRESETS = 4
 
 local FOCUS_COLOR = Style.POSITIVE_LABEL
 local SELECTED_FILL = rgbm(0.92, 0.94, 0.97, 0.95)
+local LOCKED_ALPHA = 0.35
+
+-- Top to bottom; a row that disappears (locked) hands the focus to the next one down.
+local ROW_ORDER = { preset = 1, mode = 2, laps = 3, difficulty = 4, start = 5 }
+
+local MEDAL_COLORS = {}
+for _, tier in ipairs(Style.TIERS) do MEDAL_COLORS[tier.label] = tier.color end
 
 -- Bindable in the Time Rally settings panel (mode.lua), e.g. to a wheel button.
 local confirmButton = ac.ControlButton('time-rally/Menu Confirm')
@@ -66,7 +84,7 @@ function StartMenu.new()
     done = false,
   }
 
-  local state, presets, onChange
+  local state, presets, onChange, getLocks
   local focus = 'start'
   local startClock
   local held = {}
@@ -74,16 +92,30 @@ function StartMenu.new()
   local hits = {}
   local confirmQueued = false
   local dragging = nil -- slider hit being dragged with the mouse
+  local presetOffset = 0 -- first visible tile, 0-based
+  local strip = nil -- preset tiles' area, for the mouse wheel
 
   confirmButton:onPressed(function ()
     if self.active and not self.done then confirmQueued = true end
   end)
 
-  -- state: { infinite, laps, difficulty, preset } (preset indexes presets, a list of { name });
-  -- onChange(state, key) runs after every change, key being 'mode', 'laps', 'difficulty' or
-  -- 'preset'.
-  function self:show(initialState, presetList, changed)
-    state, presets, onChange = initialState, presetList, changed
+  local function maxOffset()
+    return math.max(0, #presets - VISIBLE_PRESETS)
+  end
+
+  -- Scrolls the window so the selected preset is visible.
+  local function revealSelected()
+    local index = state.preset - 1
+    if index < presetOffset then presetOffset = index end
+    if index > presetOffset + VISIBLE_PRESETS - 1 then presetOffset = index - VISIBLE_PRESETS + 1 end
+    presetOffset = math.clamp(presetOffset, 0, maxOffset())
+  end
+
+  -- state: { preset, infinite, laps, difficulty } (preset indexes presets, Custom first);
+  -- onChange(state, key) runs after every change, key being 'preset', 'mode', 'laps' or
+  -- 'difficulty'; locks(state) returns which of mode/laps/difficulty the preset sets.
+  function self:show(initialState, presetList, changed, locks)
+    state, presets, onChange, getLocks = initialState, presetList, changed, locks
     focus = 'start'
     startClock = os.preciseClock()
     -- Anything already held when the menu opens (throttle, a turned wheel) must be released
@@ -92,17 +124,45 @@ function StartMenu.new()
     steerDir = nil
     confirmQueued = false
     dragging = nil
+    presetOffset = 0
+    revealSelected()
     self.active = true
     self.done = false
   end
 
+  local function locks()
+    return getLocks and getLocks(state) or {}
+  end
+
+  -- Locked by the preset, or Laps in Infinite.
+  local function disabled(row, l)
+    return l[row] or (row == 'laps' and state.infinite)
+  end
+
   local function rows()
-    local list = { 'mode' }
-    if not state.infinite then list[#list + 1] = 'laps' end
-    list[#list + 1] = 'difficulty'
+    local l = locks()
+    local list = {}
     if #presets > 1 then list[#list + 1] = 'preset' end
+    for _, row in ipairs({ 'mode', 'laps', 'difficulty' }) do
+      if not disabled(row, l) then list[#list + 1] = row end
+    end
     list[#list + 1] = 'start'
     return list
+  end
+
+  -- Index of the focused row; a row that's gone passes the focus to the next one down.
+  local function focusIndex(list)
+    for i, row in ipairs(list) do
+      if row == focus then return i end
+    end
+    for i, row in ipairs(list) do
+      if ROW_ORDER[row] > ROW_ORDER[focus] then
+        focus = row
+        return i
+      end
+    end
+    focus = list[#list]
+    return #list
   end
 
   -- True on the frame `down` goes from released to pressed. Unknown inputs count as held, so
@@ -199,10 +259,37 @@ function StartMenu.new()
     return math.lerp(MIN_DIFFICULTY, MAX_DIFFICULTY, t)
   end
 
+  local function selectPreset(index)
+    if index < 1 or index > #presets or index == state.preset then return end
+    state.preset = index
+    revealSelected()
+    change('preset')
+  end
+
+  local function scrollPresets(step)
+    presetOffset = math.clamp(presetOffset + step, 0, maxOffset())
+  end
+
   -- Applies one action on a row: 'left'/'right' step the value, 'confirm' toggles or cycles,
-  -- or a specific value from a mouse click ('standard', 'infinite').
+  -- or a specific value from a mouse click ('standard', 'infinite', a preset index, a scroll).
   local function act(row, action)
-    if row == 'mode' then
+    if row ~= 'start' and row ~= 'preset' and disabled(row, locks()) then return end
+    if row == 'preset' then
+      if type(action) == 'number' then
+        selectPreset(action)
+      elseif action == 'left' then
+        selectPreset(state.preset - 1)
+      elseif action == 'right' then
+        selectPreset(state.preset + 1)
+      elseif action == 'scrollLeft' then
+        scrollPresets(-1)
+      elseif action == 'scrollRight' then
+        scrollPresets(1)
+      elseif action == 'confirm' then
+        local list = rows()
+        focus = list[math.min(#list, focusIndex(list) + 1)]
+      end
+    elseif row == 'mode' then
       local infinite = state.infinite
       if action == 'left' or action == 'standard' then infinite = false
       elseif action == 'right' or action == 'infinite' then infinite = true
@@ -222,10 +309,6 @@ function StartMenu.new()
     elseif row == 'difficulty' then
       if action == 'left' then setDifficulty(state.difficulty - DIFFICULTY_STEP)
       elseif action == 'right' then setDifficulty(state.difficulty + DIFFICULTY_STEP) end
-    elseif row == 'preset' then
-      local step = action == 'left' and -1 or 1
-      state.preset = (state.preset - 1 + step) % #presets + 1
-      change('preset')
     elseif row == 'start' and action == 'confirm' then
       self.done = true
     end
@@ -233,11 +316,7 @@ function StartMenu.new()
 
   local function handleInput()
     local list = rows()
-    local index = 1
-    for i, row in ipairs(list) do
-      if row == focus then index = i end
-    end
-    focus = list[index]
+    local index = focusIndex(list)
 
     -- Mouse: hovering moves the focus only while the mouse moves, so it doesn't fight the
     -- keyboard and pads; a click always uses what's under the cursor.
@@ -248,6 +327,10 @@ function StartMenu.new()
         return
       end
       dragging = nil
+    end
+    if strip and ui.rectHovered(strip.p1, strip.p2) then
+      local wheel = ui.mouseWheel()
+      if wheel ~= 0 then scrollPresets(wheel > 0 and -1 or 1) end
     end
     for _, hit in ipairs(hits) do
       if ui.rectHovered(hit.p1, hit.p2) then
@@ -293,6 +376,7 @@ function StartMenu.new()
     drawCentered(font or FONT_TAG, str, size or (30 * s), c.x, c.y, selected and Style.TAG_TEXT or Style.LABEL_COLOR, alpha, s)
   end
 
+  -- Returns the y just below the last line drawn.
   local function drawInfo(info, cx, y, alpha, s)
     local route = string.format('%d checkpoints per lap  ·  %.1f km  ·  Starting time %.0fs',
       info.gateCount, info.routeKm, info.startingTime)
@@ -321,8 +405,156 @@ function StartMenu.new()
       drawCentered(FONT_TAG, 'No medals  ·  checkpoint time shrinks the longer you drive', 26 * s, cx, y, Style.DIM_TEXT, alpha, s)
     end
     if info.bestScore and info.bestScore > 0 then
-      drawCentered(FONT_TAG, 'Best ' .. Format.thousands(info.bestScore), 26 * s, cx, y + 42 * s, Style.TIERS[1].color, alpha, s)
+      y = y + 42 * s
+      drawCentered(FONT_TAG, 'Best ' .. Format.thousands(info.bestScore), 26 * s, cx, y, Style.TIERS[1].color, alpha, s)
     end
+    return y + 20 * s
+  end
+
+  -- Tile name: two lines for a long multi-word name, shrunk until it fits the tile.
+  local function drawTileName(name, c, width, alpha, s)
+    local size = 28 * s
+    local lines = { name }
+    if Style.measure(FONT_TAG, name, size).x > width and name:find(' ') then
+      local best, bestDist = nil, math.huge
+      for pos in name:gmatch('() ') do
+        local dist = math.abs(pos - #name * 0.5)
+        if dist < bestDist then best, bestDist = pos, dist end
+      end
+      lines = { name:sub(1, best - 1), name:sub(best + 1) }
+    end
+    for _, line in ipairs(lines) do
+      while size > 16 * s and Style.measure(FONT_TAG, line, size).x > width do size = size - 2 * s end
+    end
+    local lineH = size * 1.15
+    for i, line in ipairs(lines) do
+      drawCentered(FONT_TAG, line, size, c.x, c.y + (i - (#lines + 1) * 0.5) * lineH, Style.LABEL_COLOR, alpha, s)
+    end
+  end
+
+  -- What the tile's corner tag says about the run it sets up.
+  local function tileTag(preset)
+    local config = preset.config or {}
+    if config.infinite == true then return 'INFINITE' end
+    if config.laps then
+      local n = math.max(1, math.floor(config.laps))
+      return n == 1 and '1 LAP' or (n .. ' LAPS')
+    end
+    return preset.config and 'TIME RALLY' or 'CUSTOM'
+  end
+
+  -- Image cropped to fill the square (cover), or the preset's tint gradient without one.
+  local function drawTileBackground(preset, p1, p2, alpha)
+    local top, bottom = Presets.tint(preset)
+    ui.drawRectFilledMultiColor(p1, p2, withAlpha(top, alpha), withAlpha(top, alpha), withAlpha(bottom, alpha), withAlpha(bottom, alpha))
+    if preset.thumb then
+      local size = ui.imageSize(preset.thumb)
+      if size.x > 0 and size.y > 0 then
+        local uv1, uv2 = vec2(0, 0), vec2(1, 1)
+        if size.x > size.y then
+          local u = (1 - size.y / size.x) * 0.5
+          uv1.x, uv2.x = u, 1 - u
+        else
+          local v = (1 - size.x / size.y) * 0.5
+          uv1.y, uv2.y = v, 1 - v
+        end
+        ui.drawImage(preset.thumb, p1, p2, rgbm(1, 1, 1, alpha), uv1, uv2)
+      end
+    end
+    -- Darker towards the bottom, so the name reads on any image.
+    local mid = vec2(p1.x, math.lerp(p1.y, p2.y, 0.4))
+    ui.drawRectFilledMultiColor(mid, p2, rgbm(0, 0, 0, 0), rgbm(0, 0, 0, 0), rgbm(0, 0, 0, 0.55 * alpha), rgbm(0, 0, 0, 0.55 * alpha))
+  end
+
+  -- Three little sliders: Custom's own picture.
+  local function drawCustomGlyph(c, alpha, s)
+    for i, t in ipairs({ 0.3, 0.75, 0.5 }) do
+      local y = c.y - 46 * s + (i - 1) * 11 * s
+      local x1, x2 = c.x - 26 * s, c.x + 26 * s
+      ui.drawLine(vec2(x1, y), vec2(x2, y), withAlpha(Style.PANEL_EDGE, alpha * 2), 2 * s)
+      ui.drawCircleFilled(vec2(math.lerp(x1, x2, t), y), 4 * s, withAlpha(Style.CHROME_TOP, alpha), 12)
+    end
+  end
+
+  local function drawTile(index, x, top, alpha, s, rowFocused)
+    local preset = presets[index]
+    local selected = index == state.preset
+    local half = TILE * s * 0.5 * (selected and rowFocused and 1.04 or 1)
+    local c = vec2(x + TILE * s * 0.5, top + TILE * s * 0.5)
+    local p1, p2 = c - vec2(half, half), c + vec2(half, half)
+    local hovered = ui.rectHovered(p1, p2)
+    local a = alpha * (selected and 1 or (hovered and 0.85 or 0.6))
+
+    drawTileBackground(preset, p1, p2, a)
+    if not preset.config then drawCustomGlyph(c, a, s) end
+    drawTileName(preset.name, c, half * 2 - 20 * s, a, s)
+
+    -- Corner tag, top left.
+    local tag = tileTag(preset)
+    local tagSize = 15 * s
+    local m = Style.measure(FONT_TAG, tag, tagSize)
+    ui.drawRectFilled(p1, p1 + vec2(m.x + 14 * s, m.y + 6 * s), rgbm(0.04, 0.04, 0.05, 0.85 * a))
+    drawText(FONT_TAG, tag, tagSize, p1 + vec2(7 * s, 3 * s), Style.LABEL_COLOR, a, s)
+
+    -- Best Standard medal won on this preset, top right.
+    local medal = MEDAL_COLORS[preset.medal]
+    if medal then
+      local mc = vec2(p2.x - 14 * s, p1.y + 14 * s)
+      ui.drawCircleFilled(mc, 9 * s, rgbm(0, 0, 0, 0.6 * a), 16)
+      ui.drawCircleFilled(mc, 7 * s, withAlpha(medal, a), 16)
+    end
+
+    -- Bottom bar and outline mark the selection.
+    ui.drawRectFilled(vec2(p1.x, p2.y - 6 * s), p2, withAlpha(selected and FOCUS_COLOR or Style.PANEL_COLOR, a))
+    if selected then
+      ui.drawRect(p1, p2, withAlpha(rowFocused and FOCUS_COLOR or SELECTED_FILL, a), 0, nil, 3 * s)
+    else
+      ui.drawRect(p1, p2, withAlpha(Style.PANEL_EDGE, a), 0, nil, 1.5 * s)
+    end
+    addHit('preset', index, p1, p2)
+  end
+
+  -- A window of VISIBLE_PRESETS tiles (Custom first), arrows around it when there are more
+  -- than fit. Returns the y just below the strip.
+  local function drawPresetStrip(cx, top, alpha, s)
+    local rowFocused = focus == 'preset'
+    local shown = math.min(VISIBLE_PRESETS, #presets)
+    local scrolling = #presets > VISIBLE_PRESETS
+    local tile, gap = TILE * s, TILE_GAP * s
+    local width = tile * shown + gap * (shown - 1)
+    local left = cx - width * 0.5
+
+    for k = 1, shown do
+      drawTile(presetOffset + k, left + (k - 1) * (tile + gap), top, alpha, s, rowFocused)
+    end
+    strip = { p1 = vec2(left, top), p2 = vec2(left + width, top + tile) }
+
+    if not scrolling then return top + tile end
+
+    local arrowW = 44 * s
+    local cy = top + tile * 0.5
+    for _, arrow in ipairs({
+      { '<', 'scrollLeft', left - gap - arrowW, presetOffset > 0 },
+      { '>', 'scrollRight', left + width + gap, presetOffset < maxOffset() },
+    }) do
+      local p1, p2 = vec2(arrow[3], cy - 34 * s), vec2(arrow[3] + arrowW, cy + 34 * s)
+      local a = alpha * (arrow[4] and 1 or 0.3)
+      drawBox(p1, p2, a, s, false, rowFocused and arrow[4])
+      boxText(arrow[1], p1, p2, a, s, false, FONT_NUM, 34 * s)
+      if arrow[4] then addHit('preset', arrow[2], p1, p2) end
+    end
+
+    -- One dot per tile: bright in view, blue when selected.
+    local count = #presets
+    local dotGap = 16 * s
+    local y = top + tile + 26 * s
+    local x0 = cx - (count - 1) * dotGap * 0.5
+    for i = 1, count do
+      local inView = i > presetOffset and i <= presetOffset + VISIBLE_PRESETS
+      local color = i == state.preset and FOCUS_COLOR or (inView and Style.LABEL_COLOR or Style.DIM_TEXT)
+      ui.drawCircleFilled(vec2(x0 + (i - 1) * dotGap, y), (inView and 4 or 3) * s, withAlpha(color, alpha * (inView and 1 or 0.6)), 12)
+    end
+    return y + 6 * s
   end
 
   -- info: { trackName, gateCount, routeKm, startingTime, targets (nil in infinite), bestScore }
@@ -331,6 +563,7 @@ function StartMenu.new()
     handleInput()
     if self.done then return end
     hits = {}
+    strip = nil
 
     local size = ui.windowSize()
     local W, H = size.x, size.y
@@ -344,25 +577,40 @@ function StartMenu.new()
     local headerM = Style.measure(FONT_NUM, 'Time Rally', headerSize)
     drawText(FONT_NUM, 'Time Rally', headerSize, vec2(cx - headerM.x * 0.5, 40 * s - (1 - fade) * 20 * s),
       Style.CHROME_TOP, fade, s, Style.CHROME_BOTTOM)
-    drawCentered(FONT_TAG, info.trackName or '', 30 * s, cx, 40 * s + headerM.y + 16 * s, Style.DIM_TEXT, fade, s)
+    local nameY = 40 * s + headerM.y + 16 * s
+    drawCentered(FONT_TAG, info.trackName or '', 30 * s, cx, nameY, Style.DIM_TEXT, fade, s)
+
+    -- Live summary of what the current choice will give, right under the track name.
+    local dividerY = nameY + 40 * s
+    ui.drawLine(vec2(cx - 640 * s, dividerY), vec2(cx + 640 * s, dividerY), rgbm(1, 1, 1, 0.9 * fade), 3 * s)
+    local y = drawInfo(info, cx, dividerY + 44 * s, fade, s)
+
+    -- Preset tiles, below a lighter divider.
+    if #presets > 1 then
+      y = y + 20 * s
+      ui.drawLine(vec2(cx - 420 * s, y), vec2(cx + 420 * s, y), rgbm(1, 1, 1, 0.25 * fade), 1.5 * s)
+      y = drawPresetStrip(cx, y + 30 * s, fade, s) + 16 * s
+    end
 
     -- Settings rows: label right-aligned left of center, control right of it.
-    local rowsTop = 270 * s
+    local rowsTop = y + 10 * s
     local rowH = 84 * s
     local labelRight = cx - 40 * s
     local boxLeft = cx
     local boxW = 460 * s
     local boxH = 58 * s
-    local list = { 'mode', 'laps', 'difficulty' }
-    if #presets > 1 then list[#list + 1] = 'preset' end
-    for i, row in ipairs(list) do
+    local l = locks()
+    local labels = { mode = 'Mode', laps = 'Laps', difficulty = 'Difficulty' }
+    for i, row in ipairs({ 'mode', 'laps', 'difficulty' }) do
       local cy = rowsTop + (i - 0.5) * rowH
       local focused = focus == row
-      local disabled = row == 'laps' and state.infinite
-      local a = fade * (disabled and 0.35 or 1)
+      local off = disabled(row, l)
+      local a = fade * (off and LOCKED_ALPHA or 1)
       local top, bottom = cy - boxH * 0.5, cy + boxH * 0.5
-      local labels = { mode = 'Mode', laps = 'Laps', difficulty = 'Difficulty', preset = 'Preset' }
       drawRight(FONT_LABEL, labels[row], 32 * s, labelRight, cy, focused and FOCUS_COLOR or Style.LABEL_COLOR, a, s)
+      if l[row] then
+        drawText(FONT_TAG, 'PRESET', 18 * s, vec2(boxLeft + boxW + 16 * s, cy - 11 * s), Style.DIM_TEXT, fade * 0.8, s)
+      end
 
       if row == 'mode' then
         local half = boxW * 0.5
@@ -372,7 +620,7 @@ function StartMenu.new()
           local selected = state.infinite == opt[3]
           drawBox(p1, p2, a, s, selected, focused and selected)
           boxText(opt[2], p1, p2, a, s, selected)
-          addHit(row, opt[1], p1, p2)
+          if not off then addHit(row, opt[1], p1, p2) end
         end
       elseif row == 'laps' then
         local minus1, minus2 = vec2(boxLeft, top), vec2(boxLeft + boxH, bottom)
@@ -381,9 +629,9 @@ function StartMenu.new()
         boxText('-', minus1, minus2, a, s, false, FONT_NUM, 40 * s)
         drawBox(plus1, plus2, a, s, false, focused)
         boxText('+', plus1, plus2, a, s, false, FONT_NUM, 40 * s)
-        drawCentered(FONT_NUM, disabled and '∞' or tostring(state.laps), 52 * s, boxLeft + boxW * 0.5, cy,
+        drawCentered(FONT_NUM, state.infinite and '∞' or tostring(state.laps), 52 * s, boxLeft + boxW * 0.5, cy,
           Style.CHROME_TOP, a, s, Style.CHROME_BOTTOM)
-        if not disabled then
+        if not off then
           addHit(row, 'left', minus1, minus2)
           addHit(row, 'right', plus1, plus2)
         end
@@ -403,21 +651,9 @@ function StartMenu.new()
         drawCentered(FONT_NUM, string.format('%.2f', state.difficulty), 40 * s, boxLeft + boxW - valueW * 0.5 + 6 * s, cy,
           Style.CHROME_TOP, a, s, Style.CHROME_BOTTOM)
         -- The hit area covers the bar plus some slack, so the ends are easy to grab.
-        addHit(row, 'slider', vec2(bar1.x - 14 * s, top), vec2(bar2.x + 14 * s, bottom))
-      elseif row == 'preset' then
-        local p1, p2 = vec2(boxLeft, top), vec2(boxLeft + boxW, bottom)
-        drawBox(p1, p2, a, s, false, focused)
-        boxText(presets[state.preset].name, p1, p2, a, s, false)
-        drawCentered(FONT_TAG, '<', 30 * s, boxLeft + 22 * s, cy, Style.DIM_TEXT, a, s)
-        drawCentered(FONT_TAG, '>', 30 * s, boxLeft + boxW - 22 * s, cy, Style.DIM_TEXT, a, s)
-        addHit(row, 'confirm', p1, p2)
+        if not off then addHit(row, 'slider', vec2(bar1.x - 14 * s, top), vec2(bar2.x + 14 * s, bottom)) end
       end
     end
-
-    -- Live summary of what the current choice will give.
-    local dividerY = rowsTop + #list * rowH + 24 * s
-    ui.drawLine(vec2(cx - 640 * s, dividerY), vec2(cx + 640 * s, dividerY), rgbm(1, 1, 1, 0.9 * fade), 3 * s)
-    drawInfo(info, cx, dividerY + 50 * s, fade, s)
 
     -- Start Rally, centered at the bottom.
     local focused = focus == 'start'

@@ -1,0 +1,39 @@
+{
+  "name": "Canyon Storm",
+  "layouts": [
+    "c",
+    "c2",
+    "e",
+    "e2"
+  ],
+  "laps": 1,
+  "difficultyMultiplier": 1.0,
+  "checkpointCount": 6,
+  "start": {
+    "time": "13:30",
+    "timeMultiplier": 5,
+    "weather": "OvercastClouds"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 2,
+      "weather": "LightRain",
+      "transitionSeconds": 30
+    },
+    {
+      "checkpoint": 4,
+      "weather": "Thunderstorm",
+      "transitionSeconds": 20
+    },
+    {
+      "checkpoint": 5,
+      "weather": "Rain",
+      "transitionSeconds": 30
+    },
+    {
+      "checkpoint": 6,
+      "weather": "Drizzle",
+      "transitionSeconds": 40
+    }
+  ]
+}

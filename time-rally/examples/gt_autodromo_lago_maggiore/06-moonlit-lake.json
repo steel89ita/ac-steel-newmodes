@@ -1,0 +1,18 @@
+{
+  "name": "Moonlit Lake",
+  "layouts": [
+    "a",
+    "a_rev",
+    "w",
+    "w_rev",
+    "e",
+    "e_rev"
+  ],
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 3,
+  "start": {
+    "time": "22:30",
+    "timeMultiplier": 1,
+    "weather": "Clear"
+  }
+}

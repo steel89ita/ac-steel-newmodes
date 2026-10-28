@@ -1,0 +1,16 @@
+{
+  "name": "Infinite Ring",
+  "layouts": [
+    "normal",
+    "normalendu",
+    "reverse",
+    "reverseendu"
+  ],
+  "infinite": true,
+  "checkpointCount": 3,
+  "start": {
+    "time": "10:00",
+    "timeMultiplier": 30,
+    "weather": "FewClouds"
+  }
+}
