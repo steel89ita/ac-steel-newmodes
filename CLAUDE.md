@@ -28,4 +28,5 @@ Each mode folder needs `manifest.ini` (name, author, version, rules, tweaks) and
 - Match the existing Lua style of the surrounding file (naming, comment density, module split).
 - Keep tunables in `settings.ini` rather than hardcoding them.
 - Announcer clips: loudness-match new ones to their neighbours (in-run callouts about −9 to −10 LUFS, countdown about −10 to −12 LUFS, true peak ≤ −1 dBFS) and keep the original in `res/original/`.
+- Releases: after the version bump is merged into `main`, tag the mode there as `<folder>-v<version>` (e.g. `time-rally-v0.4.0`, matching `VERSION` in its `manifest.ini` and a `## [<version>]` changelog section) and push the tag. `.github/workflows/release.yml` then builds `<folder>-<version>.zip` (containing `new-modes/<folder>/`) and publishes a GitHub release with that changelog section as notes. Tag only when asked.
 - Do not commit generated archives (`*.7z`, `*.zip`).
