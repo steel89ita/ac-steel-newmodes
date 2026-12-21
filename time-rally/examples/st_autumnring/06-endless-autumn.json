@@ -1,0 +1,10 @@
+{
+  "name": "Endless Autumn",
+  "infinite": true,
+  "checkpointCount": 2,
+  "start": {
+    "time": "14:00",
+    "timeMultiplier": 40,
+    "weather": "ScatteredClouds"
+  }
+}

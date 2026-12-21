@@ -1,6 +1,7 @@
 --[[
-  GT6-style 3D checkpoint markers: a yellow stopwatch "pin" sign on a post at each side of
-  the road, at the next checkpoint only.
+  GT6-style 3D markers: a "pin" sign on a post at each side of the road. Checkpoints use a
+  yellow stopwatch sign (next checkpoint only), Speed Bonuses a light blue speedometer one
+  (Markers.CHECKPOINT / Markers.SPEED_BONUS styles).
 
   The sign is drawn once into an ExtraCanvas (no image asset) and rendered as a fixed,
   upright quad facing along the track with render.shaderedQuad -- the same approach
@@ -18,21 +19,23 @@ local FADE_FAR = 900
 local FADE_NEAR = 700
 local BRIGHTNESS = 1.2
 
-local YELLOW = rgbm(1, 0.85, 0, 1)
 local BLACK = rgbm(0.03, 0.03, 0.03, 1)
 local POST = rgbm(0.14, 0.14, 0.15, 1)
 
-local function buildTexture()
+Markers.CHECKPOINT = { name = 'Time Rally checkpoint marker', color = rgbm(1, 0.85, 0, 1), icon = ui.Icons.Stopwatch }
+Markers.SPEED_BONUS = { name = 'Time Rally speed bonus marker', color = rgbm(0.3, 0.75, 1, 1), icon = ui.Icons.Speedometer }
+
+local function buildTexture(style)
   local cx, cy = TEX_SIZE.x * 0.5, 120
-  return ui.ExtraCanvas(TEX_SIZE, 6):setName('Time Rally marker'):clear(rgbm(0, 0, 0, 0)):update(function ()
+  return ui.ExtraCanvas(TEX_SIZE, 6):setName(style.name):clear(rgbm(0, 0, 0, 0)):update(function ()
     -- Post from the pin's tip to the ground.
     ui.drawRectFilled(vec2(cx - 9, 290), vec2(cx + 9, TEX_SIZE.y), POST)
-    -- Pin: black outline, then the yellow face inset into it.
+    -- Pin: black outline, then the colored face inset into it.
     ui.drawCircleFilled(vec2(cx, cy), 114, BLACK, 64)
     ui.drawTriangleFilled(vec2(cx - 82, cy + 80), vec2(cx + 82, cy + 80), vec2(cx, 312), BLACK)
-    ui.drawCircleFilled(vec2(cx, cy), 98, YELLOW, 64)
-    ui.drawTriangleFilled(vec2(cx - 66, cy + 80), vec2(cx + 66, cy + 80), vec2(cx, 290), YELLOW)
-    ui.drawIcon(ui.Icons.Stopwatch, vec2(cx - 64, cy - 64), vec2(cx + 64, cy + 64), BLACK)
+    ui.drawCircleFilled(vec2(cx, cy), 98, style.color, 64)
+    ui.drawTriangleFilled(vec2(cx - 66, cy + 80), vec2(cx + 66, cy + 80), vec2(cx, 290), style.color)
+    ui.drawIcon(style.icon, vec2(cx - 64, cy - 64), vec2(cx + 64, cy + 64), BLACK)
   end):mipsUpdate()
 end
 
@@ -64,10 +67,10 @@ local function computePlacement(gate)
   return { bases = edges, halfWidth = across:scale(SIGN_WIDTH * 0.5) }
 end
 
-function Markers.new()
+function Markers.new(style)
   local self = {}
 
-  local texture = buildTexture()
+  local texture = buildTexture(style or Markers.CHECKPOINT)
   local up = vec3(0, SIGN_HEIGHT, 0)
   -- Reused every frame (see render.shaderedQuad docs: don't add new keys later).
   local quad = {

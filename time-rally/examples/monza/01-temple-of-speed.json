@@ -1,0 +1,18 @@
+{
+  "name": "Temple of Speed",
+  "laps": 3,
+  "difficultyMultiplier": 1.2,
+  "checkpointCount": 4,
+  "start": {
+    "time": "10:00",
+    "timeMultiplier": 15,
+    "weather": "FewClouds"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 3,
+      "weather": "Clear",
+      "transitionSeconds": 40
+    }
+  ]
+}

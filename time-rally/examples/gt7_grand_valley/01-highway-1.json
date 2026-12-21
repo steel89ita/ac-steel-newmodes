@@ -1,0 +1,17 @@
+{
+  "name": "Highway 1",
+  "layouts": [
+    "normal",
+    "reverse",
+    "t1",
+    "t1_rev"
+  ],
+  "laps": 3,
+  "difficultyMultiplier": 1.2,
+  "checkpointCount": 3,
+  "start": {
+    "time": "10:00",
+    "timeMultiplier": 20,
+    "weather": "FewClouds"
+  }
+}

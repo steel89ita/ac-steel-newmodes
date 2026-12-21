@@ -1,0 +1,30 @@
+{
+  "name": "Endless Summer",
+  "infinite": true,
+  "checkpointCount": 4,
+  "start": {
+    "time": "11:00",
+    "timeMultiplier": 60,
+    "weather": "Clear"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "FewClouds",
+      "transitionSeconds": 60
+    },
+    {
+      "lap": 3,
+      "checkpoint": 1,
+      "weather": "ScatteredClouds",
+      "transitionSeconds": 60
+    },
+    {
+      "lap": 4,
+      "checkpoint": 1,
+      "weather": "Clear",
+      "transitionSeconds": 60
+    }
+  ]
+}

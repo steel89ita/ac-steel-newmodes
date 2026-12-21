@@ -1,0 +1,21 @@
+{
+  "name": "Brianza Fog",
+  "checkpointCount": 4,
+  "start": {
+    "time": "07:00",
+    "timeMultiplier": 20,
+    "weather": "Fog"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 2,
+      "weather": "Mist",
+      "transitionSeconds": 40
+    },
+    {
+      "checkpoint": 4,
+      "weather": "Haze",
+      "transitionSeconds": 40
+    }
+  ]
+}

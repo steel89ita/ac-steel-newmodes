@@ -37,6 +37,14 @@ function Timer.new(cfg, audio, powerPenalty)
     bonusScale = 1,
   }
 
+  -- The start menu (startmenu.lua) can change the difficulty, and with it the power penalty,
+  -- before the run starts.
+  function self:setPowerPenalty(penalty)
+    self.powerPenalty = penalty
+    self.startingTime = math.max(MIN_STARTING_TIME, cfg.STARTING_TIME - penalty)
+    self.timeRemaining = self.startingTime
+  end
+
   function self:start()
     self.running = true
     self.timeRemaining = self.startingTime

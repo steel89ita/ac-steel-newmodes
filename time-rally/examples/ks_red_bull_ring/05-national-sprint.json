@@ -1,0 +1,15 @@
+{
+  "name": "National Sprint",
+  "layouts": [
+    "layout_national"
+  ],
+  "laps": 7,
+  "difficultyMultiplier": 1.3,
+  "checkpointCount": 2,
+  "speedBonusCount": 1,
+  "start": {
+    "time": "12:30",
+    "timeMultiplier": 10,
+    "weather": "Clear"
+  }
+}

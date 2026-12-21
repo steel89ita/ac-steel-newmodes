@@ -1,0 +1,35 @@
+{
+  "name": "Roman Holiday",
+  "layouts": [
+    "extended_circuit",
+    "classic_circuit",
+    "club_circuit"
+  ],
+  "infinite": true,
+  "checkpointCount": 2,
+  "start": {
+    "time": "11:00",
+    "timeMultiplier": 60,
+    "weather": "Clear"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 3,
+      "checkpoint": 1,
+      "weather": "FewClouds",
+      "transitionSeconds": 60
+    },
+    {
+      "lap": 5,
+      "checkpoint": 1,
+      "weather": "OvercastClouds",
+      "transitionSeconds": 60
+    },
+    {
+      "lap": 7,
+      "checkpoint": 1,
+      "weather": "Clear",
+      "transitionSeconds": 60
+    }
+  ]
+}

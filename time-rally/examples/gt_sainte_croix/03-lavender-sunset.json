@@ -1,0 +1,10 @@
+{
+  "name": "Lavender Sunset",
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 5,
+  "start": {
+    "time": "19:00",
+    "timeMultiplier": 30,
+    "weather": "Clear"
+  }
+}

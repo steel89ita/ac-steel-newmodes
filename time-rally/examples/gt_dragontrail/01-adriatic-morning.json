@@ -1,0 +1,25 @@
+{
+  "name": "Adriatic Morning",
+  "layouts": [
+    "1seaside",
+    "1seasider",
+    "2garden",
+    "2gardenr"
+  ],
+  "laps": 3,
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 3,
+  "start": {
+    "time": "08:00",
+    "timeMultiplier": 20,
+    "weather": "FewClouds"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "Clear",
+      "transitionSeconds": 40
+    }
+  ]
+}

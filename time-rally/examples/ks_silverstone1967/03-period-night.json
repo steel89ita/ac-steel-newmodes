@@ -1,0 +1,11 @@
+{
+  "name": "Period Night",
+  "laps": 3,
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 4,
+  "start": {
+    "time": "21:45",
+    "timeMultiplier": 1,
+    "weather": "Clear"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "Coastal Sunset",
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 3,
+  "start": {
+    "time": "18:45",
+    "timeMultiplier": 40,
+    "weather": "Clear"
+  }
+}

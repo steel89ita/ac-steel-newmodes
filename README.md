@@ -4,13 +4,10 @@ Custom game modes for Assetto Corsa, written in Lua for the Custom Shaders Patch
 
 ## Modes
 
-### SkyTrial (`sky-trial`)
-A hotlap session where the sky never stays the same. Every time you cross the line, weather, time of day and sun direction roll to something new and blend in over a few seconds. Choose which of them change, the weather pool and the allowed time and sun ranges in the settings.
-
-### Time Rally (`time-rally`)
-Chase a countdown through a chain of checkpoints spread along the track. Every checkpoint extends your clock and adds to your score. Chain checkpoints quickly to build a combo multiplier and overtake traffic for bonus points. Colliding with traffic or cutting the grass costs time and breaks your combo.
-
-Inspired by Gran Turismo 6's "Sierra Time Rally".
+| Mode | Folder | Docs |
+|---|---|---|
+| **SkyTrial**: a hotlap where every lap brings a new sky (weather, time of day and sun direction) | `sky-trial/` | [README](sky-trial/README.md) · [Changelog](sky-trial/CHANGELOG.md) |
+| **Time Rally**: chase a countdown through checkpoints, chain combos and overtake traffic; track presets with weather and time-of-day changes. Inspired by GT6's "Sierra Time Rally". | `time-rally/` | [README](time-rally/README.md) · [Changelog](time-rally/CHANGELOG.md) |
 
 ## Installation
 
@@ -19,7 +16,7 @@ Inspired by Gran Turismo 6's "Sierra Time Rally".
    `assettocorsa/extension/lua/new-modes/`
 3. Start the game and pick the mode from the new modes list.
 
-Each mode has a `settings.ini` for tweaking its behaviour.
+Each mode has a `settings.ini` for tweaking its behaviour. For Time Rally track presets, see its README.
 
 ## Branches
 
@@ -28,9 +25,12 @@ Each mode has a `settings.ini` for tweaking its behaviour.
 
 ## Credits
 
-- Author: Cristian
-- Time Rally uses the Host Grotesk font.
+- Author: **SteelRacing**
+  - Patreon: <https://www.patreon.com/c/steelracing>
+  - YouTube: <https://www.youtube.com/@SteelSimRacing>
 
 ## License
 
-To be decided.
+Released under the [GNU General Public License v3.0](LICENSE) (GPL-3.0-or-later). You may use, share and modify it, including commercially, as long as any copy or modified version stays under the GPL with its source available and keeps the copyright notices, including the credit to SteelRacing.
+
+Third-party material keeps its own terms, e.g. the Host Grotesk font and the Assetto Corsa content and CSP.

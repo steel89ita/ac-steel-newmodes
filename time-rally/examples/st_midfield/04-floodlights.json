@@ -1,0 +1,11 @@
+{
+  "name": "Floodlights",
+  "laps": 4,
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 3,
+  "start": {
+    "time": "21:30",
+    "timeMultiplier": 1,
+    "weather": "Clear"
+  }
+}

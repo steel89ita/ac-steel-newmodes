@@ -1,0 +1,12 @@
+{
+  "name": "King of the Mountains",
+  "laps": 1,
+  "difficultyMultiplier": 1.4,
+  "checkpointCount": 12,
+  "speedBonusCount": 2,
+  "start": {
+    "time": "12:00",
+    "timeMultiplier": 10,
+    "weather": "Clear"
+  }
+}

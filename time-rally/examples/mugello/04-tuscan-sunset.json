@@ -1,0 +1,9 @@
+{
+  "name": "Tuscan Sunset",
+  "checkpointCount": 4,
+  "start": {
+    "time": "18:30",
+    "timeMultiplier": 30,
+    "weather": "Clear"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "name": "Styrian Morning",
+  "layouts": [
+    "layout_gp"
+  ],
+  "laps": 4,
+  "difficultyMultiplier": 1.2,
+  "checkpointCount": 3,
+  "start": {
+    "time": "09:00",
+    "timeMultiplier": 15,
+    "weather": "FewClouds"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 3,
+      "weather": "Clear",
+      "transitionSeconds": 40
+    }
+  ]
+}

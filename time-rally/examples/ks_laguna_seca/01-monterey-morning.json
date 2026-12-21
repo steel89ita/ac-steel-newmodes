@@ -1,0 +1,23 @@
+{
+  "name": "Monterey Morning",
+  "laps": 4,
+  "difficultyMultiplier": 1.2,
+  "checkpointCount": 3,
+  "start": {
+    "time": "08:30",
+    "timeMultiplier": 15,
+    "weather": "Haze"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 2,
+      "weather": "FewClouds",
+      "transitionSeconds": 40
+    },
+    {
+      "checkpoint": 3,
+      "weather": "Clear",
+      "transitionSeconds": 40
+    }
+  ]
+}

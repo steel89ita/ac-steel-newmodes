@@ -1,0 +1,15 @@
+{
+  "name": "Hangar Straight Night",
+  "layouts": [
+    "gp"
+  ],
+  "laps": 3,
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 4,
+  "speedBonusCount": 1,
+  "start": {
+    "time": "22:00",
+    "timeMultiplier": 1,
+    "weather": "Clear"
+  }
+}

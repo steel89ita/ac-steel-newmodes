@@ -1,0 +1,36 @@
+{
+  "name": "Surrey Drizzle",
+  "laps": 4,
+  "difficultyMultiplier": 1.0,
+  "checkpointCount": 3,
+  "start": {
+    "time": "13:00",
+    "timeMultiplier": 10,
+    "weather": "OvercastClouds"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 2,
+      "weather": "Drizzle",
+      "transitionSeconds": 30
+    },
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "LightRain",
+      "transitionSeconds": 30
+    },
+    {
+      "lap": 3,
+      "checkpoint": 1,
+      "weather": "Rain",
+      "transitionSeconds": 30
+    },
+    {
+      "lap": 4,
+      "checkpoint": 2,
+      "weather": "Drizzle",
+      "transitionSeconds": 40
+    }
+  ]
+}

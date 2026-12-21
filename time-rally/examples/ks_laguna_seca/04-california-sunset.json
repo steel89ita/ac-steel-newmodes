@@ -1,0 +1,10 @@
+{
+  "name": "California Sunset",
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 3,
+  "start": {
+    "time": "18:30",
+    "timeMultiplier": 30,
+    "weather": "FewClouds"
+  }
+}

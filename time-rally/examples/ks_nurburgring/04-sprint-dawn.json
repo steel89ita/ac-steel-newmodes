@@ -1,0 +1,25 @@
+{
+  "name": "Sprint Dawn",
+  "layouts": [
+    "layout_sprint_a",
+    "layout_sprint_b"
+  ],
+  "checkpointCount": 3,
+  "start": {
+    "time": "05:45",
+    "timeMultiplier": 30,
+    "weather": "Mist"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 2,
+      "weather": "Haze",
+      "transitionSeconds": 40
+    },
+    {
+      "checkpoint": 3,
+      "weather": "FewClouds",
+      "transitionSeconds": 40
+    }
+  ]
+}

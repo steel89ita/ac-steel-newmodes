@@ -1,0 +1,16 @@
+{
+  "name": "Sprint Cup",
+  "layouts": [
+    "layout_sprint_a",
+    "layout_sprint_b"
+  ],
+  "laps": 5,
+  "difficultyMultiplier": 1.3,
+  "checkpointCount": 3,
+  "speedBonusCount": 1,
+  "start": {
+    "time": "13:00",
+    "timeMultiplier": 10,
+    "weather": "FewClouds"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "Eternal City",
+  "infinite": true,
+  "checkpointCount": 4,
+  "start": {
+    "time": "10:00",
+    "timeMultiplier": 60,
+    "weather": "Clear"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 3,
+      "checkpoint": 1,
+      "weather": "BrokenClouds",
+      "transitionSeconds": 60
+    },
+    {
+      "lap": 5,
+      "checkpoint": 1,
+      "weather": "LightRain",
+      "transitionSeconds": 40
+    },
+    {
+      "lap": 7,
+      "checkpoint": 1,
+      "weather": "FewClouds",
+      "transitionSeconds": 60
+    }
+  ]
+}

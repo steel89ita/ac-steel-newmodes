@@ -2,8 +2,9 @@
   Voice announcements. Events with a clip in CLIPS play it; the rest only log, so every call
   site (timer/overtakes/jumps/scoring/mode) already exists and adding a clip is one line here.
 
-  Named events in use: 'TimeExtended', 'Overtake', 'JumpBonus', 'ComboLost',
-  'Countdown3', 'Countdown2', 'Countdown1', 'Start'.
+  Named events in use: 'TimeExtended', 'Overtake', 'JumpBonus', 'SpeedBonus', 'ComboLost',
+  'GetReady', 'Countdown3', 'Countdown2', 'Countdown1', 'Start'. A clip whose file isn't in res/ yet is
+  skipped (logged once) until it's added.
 ]]
 
 local Audio = {
@@ -19,7 +20,9 @@ local CLIPS = {
   TimeExtended = 'res/time_extended.mp3',
   Overtake = 'res/overtake.mp3',
   JumpBonus = 'res/jump_bonus.mp3',
+  SpeedBonus = 'res/speed_bonus.mp3',
   ComboLost = 'res/combo_lost.mp3',
+  GetReady = 'res/get_ready.mp3',
   Countdown3 = 'res/3.mp3',
   Countdown2 = 'res/2.mp3',
   Countdown1 = 'res/1.mp3',
@@ -35,6 +38,11 @@ function Audio.announce(eventKind)
   ac.log('Time Rally audio event: ' .. tostring(eventKind))
   local clip = CLIPS[eventKind]
   if not clip or Audio.volume <= 0 then return end
+  if __dirname and not io.fileExists(__dirname .. '/' .. clip) then
+    ac.log('Time Rally: no announcer clip ' .. clip .. ' yet')
+    CLIPS[eventKind] = nil
+    return
+  end
 
   local previous = playing[eventKind]
   if previous then

@@ -1,0 +1,12 @@
+{
+  "name": "Kart Track Sprint",
+  "laps": 10,
+  "difficultyMultiplier": 1.4,
+  "checkpointCount": 3,
+  "speedBonusCount": 1,
+  "start": {
+    "time": "13:00",
+    "timeMultiplier": 10,
+    "weather": "Clear"
+  }
+}

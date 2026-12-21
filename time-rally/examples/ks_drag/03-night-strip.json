@@ -1,0 +1,11 @@
+{
+  "name": "Night Strip",
+  "laps": 1,
+  "difficultyMultiplier": 1.4,
+  "checkpointCount": 3,
+  "start": {
+    "time": "22:30",
+    "timeMultiplier": 1,
+    "weather": "Clear"
+  }
+}

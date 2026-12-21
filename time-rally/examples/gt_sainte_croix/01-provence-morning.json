@@ -1,0 +1,21 @@
+{
+  "name": "Provence Morning",
+  "checkpointCount": 5,
+  "start": {
+    "time": "08:30",
+    "timeMultiplier": 20,
+    "weather": "Haze"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 3,
+      "weather": "FewClouds",
+      "transitionSeconds": 40
+    },
+    {
+      "checkpoint": 5,
+      "weather": "Clear",
+      "transitionSeconds": 40
+    }
+  ]
+}

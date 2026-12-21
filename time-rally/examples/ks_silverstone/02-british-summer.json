@@ -1,0 +1,38 @@
+{
+  "name": "British Summer",
+  "layouts": [
+    "gp"
+  ],
+  "laps": 2,
+  "difficultyMultiplier": 1.0,
+  "checkpointCount": 4,
+  "start": {
+    "time": "14:00",
+    "timeMultiplier": 5,
+    "weather": "FewClouds"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 2,
+      "weather": "OvercastClouds",
+      "transitionSeconds": 30
+    },
+    {
+      "checkpoint": 3,
+      "weather": "Rain",
+      "transitionSeconds": 20
+    },
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "HeavyRain",
+      "transitionSeconds": 20
+    },
+    {
+      "lap": 2,
+      "checkpoint": 3,
+      "weather": "FewClouds",
+      "transitionSeconds": 30
+    }
+  ]
+}

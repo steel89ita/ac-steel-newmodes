@@ -1,0 +1,35 @@
+{
+  "name": "Open Road",
+  "layouts": [
+    "layout_int",
+    "layout_short",
+    "layout_long"
+  ],
+  "infinite": true,
+  "checkpointCount": 5,
+  "start": {
+    "time": "12:00",
+    "timeMultiplier": 60,
+    "weather": "Clear"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "Haze",
+      "transitionSeconds": 60
+    },
+    {
+      "lap": 3,
+      "checkpoint": 1,
+      "weather": "BrokenClouds",
+      "transitionSeconds": 60
+    },
+    {
+      "lap": 4,
+      "checkpoint": 1,
+      "weather": "Clear",
+      "transitionSeconds": 60
+    }
+  ]
+}

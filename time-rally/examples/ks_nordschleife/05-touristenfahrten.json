@@ -1,0 +1,12 @@
+{
+  "name": "Touristenfahrten",
+  "laps": 1,
+  "difficultyMultiplier": 1.4,
+  "checkpointCount": 14,
+  "speedBonusCount": 3,
+  "start": {
+    "time": "12:00",
+    "timeMultiplier": 10,
+    "weather": "Clear"
+  }
+}

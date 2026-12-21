@@ -1,0 +1,11 @@
+{
+  "name": "Power Lap",
+  "laps": 1,
+  "difficultyMultiplier": 1.4,
+  "checkpointCount": 3,
+  "start": {
+    "time": "11:00",
+    "timeMultiplier": 10,
+    "weather": "OvercastClouds"
+  }
+}

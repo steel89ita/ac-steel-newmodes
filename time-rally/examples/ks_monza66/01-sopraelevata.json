@@ -1,0 +1,22 @@
+{
+  "name": "Sopraelevata",
+  "layouts": [
+    "full"
+  ],
+  "laps": 2,
+  "difficultyMultiplier": 1.2,
+  "checkpointCount": 7,
+  "start": {
+    "time": "10:00",
+    "timeMultiplier": 15,
+    "weather": "FewClouds"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 2,
+      "checkpoint": 3,
+      "weather": "Clear",
+      "transitionSeconds": 40
+    }
+  ]
+}

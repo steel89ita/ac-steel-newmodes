@@ -1,0 +1,18 @@
+{
+  "name": "Night Climb",
+  "laps": 1,
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 9,
+  "start": {
+    "time": "21:30",
+    "timeMultiplier": 1,
+    "weather": "Clear"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 6,
+      "weather": "Mist",
+      "transitionSeconds": 40
+    }
+  ]
+}

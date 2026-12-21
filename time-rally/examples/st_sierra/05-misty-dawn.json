@@ -1,0 +1,15 @@
+{
+  "name": "Misty Dawn",
+  "checkpointCount": 12,
+  "start": {
+    "time": "05:45",
+    "timeMultiplier": 15,
+    "weather": "Fog"
+  },
+
+  "checkpointEvents": [
+    { "checkpoint": 3, "weather": "Mist", "transitionSeconds": 40 },
+    { "checkpoint": 6, "weather": "Haze", "transitionSeconds": 40 },
+    { "checkpoint": 9, "weather": "FewClouds", "transitionSeconds": 40 }
+  ]
+}

@@ -2,7 +2,7 @@
   Checkpoint/gate system for Time Rally.
 
   Gates are generated as lines across the track at fixed intervals along the AI spline
-  (or loaded from an optional per-track JSON override), and crossing detection reuses the
+  (or placed by the selected track preset, presets.lua), and crossing detection reuses the
   signed-distance-to-line technique from rally/mode.lua's timingLine() helper.
 ]]
 
@@ -77,22 +77,66 @@ end
 
 Checkpoints.buildGate = buildGate
 
+local STRAIGHT_SAMPLE_M = 20
+local STRAIGHT_TURN_WINDOW_M = 80
+
+-- Progress where the straight right after the start line ends (0 if the line sits in a
+-- corner): walks the AI spline until the heading over STRAIGHT_TURN_WINDOW_M turns by more
+-- than SPEED_BONUS_STRAIGHT_MAX_TURN_DEG, the same test speedbonuses.lua uses for straights.
+-- Checked up to half a lap.
+function Checkpoints.firstStraightEnd(cfg)
+  local step = STRAIGHT_SAMPLE_M / sim.trackLengthM
+  local window = STRAIGHT_TURN_WINDOW_M / sim.trackLengthM
+  local maxTurn = math.rad(cfg.SPEED_BONUS_STRAIGHT_MAX_TURN_DEG)
+  local function dirAt(p)
+    local d = ac.trackProgressToWorldCoordinate(p + step) - ac.trackProgressToWorldCoordinate(p)
+    d.y = 0
+    return d:normalize()
+  end
+  local p = 0
+  while p < 0.5 do
+    local turn = math.acos(math.clamp(math.dot(dirAt(p), dirAt(p + window)), -1, 1))
+    if turn >= maxTurn then return p + window * 0.5 end
+    p = p + step
+  end
+  return 0.5
+end
+
+-- Clearance past the end of the first straight for a checkpoint moved off it.
+local FIRST_STRAIGHT_CLEARANCE_M = 50
+
 -- Splits the lap into `count` equal sections; the last gate sits just before the line so
--- it doesn't land exactly on progress 1.0 (where 0 and 1 meet on a circuit).
+-- it doesn't land exactly on progress 1.0 (where 0 and 1 meet on a circuit). A checkpoint
+-- that would fall on the first straight after the start line is moved to just past its end
+-- (the last one, on the finish line, always stays), as long as it stays before the next one.
 local function generateCount(count, cfg)
+  local firstEnd = Checkpoints.firstStraightEnd(cfg) + FIRST_STRAIGHT_CLEARANCE_M / sim.trackLengthM
   local gates = {}
   local prevProgress = nil
   for i = 1, count do
     local progress = math.min(i / count, 1 - 2 / sim.trackLengthM)
+    if i < count and progress < firstEnd and firstEnd < (i + 1) / count then
+      ac.log(string.format('Time Rally: checkpoint %d moved off the first straight, %.3f -> %.3f', i, progress, firstEnd))
+      progress = firstEnd
+    end
     gates[i] = buildGate(progress, prevProgress, cfg)
     prevProgress = progress
   end
   return gates
 end
 
+-- Spacing multiplier for the difficulty: 1 at difficulty 1, +GATE_SPACING_DIFFICULTY_PCT at
+-- 2 and -GATE_SPACING_DIFFICULTY_PCT at 0.5, linear in between (clamped outside that range).
+local function difficultySpacingScale(cfg)
+  local d = cfg.DIFFICULTY_MULTIPLIER
+  local k = d >= 1 and math.min(1, d - 1) or -math.min(1, (1 - d) / 0.5)
+  return 1 + k * cfg.GATE_SPACING_DIFFICULTY_PCT / 100
+end
+
 -- Spacing-based generation rounds to a whole number of equal sections, so the last gate is
 -- always at the finish line instead of up to one interval short of it.
 local function generateByInterval(intervalM, cfg)
+  intervalM = intervalM * difficultySpacingScale(cfg)
   return generateCount(math.max(1, math.floor(sim.trackLengthM / intervalM + 0.5)), cfg)
 end
 
@@ -104,44 +148,28 @@ function Checkpoints.resetLap(gates)
   end
 end
 
-local function loadTrackOverrideJSON()
-  local trackId = ac.getTrackID()
-  if not trackId then return nil end
-  local path = ac.getFolder(ac.FolderID.ContentTracks) .. '/' .. trackId .. '/extension/time-rally.json'
-  if not io.fileExists(path) then return nil end
-
-  -- A present-but-broken file (e.g. a missing comma) must not be skipped silently: the run
-  -- would quietly fall back to default checkpoints with no weather/time changes.
-  local ok, result = pcall(function() return JSON.parse(io.load(path) or '') end)
-  if not ok or type(result) ~= 'table' then
-    ac.warn('Time Rally: ' .. path .. ' could not be parsed (check JSON syntax), using defaults')
-    return nil
-  end
-  ac.log('Time Rally: loaded track config ' .. path)
-  return result
-end
-
--- Returns: gates (ordered list), override (parsed JSON or nil, for start/targetScores/...)
-function Checkpoints.load(cfg)
-  local override = loadTrackOverrideJSON()
+-- Returns the ordered list of gates for a track preset's config (presets.lua), or the
+-- generated checkpoints when config is nil (Custom). Called again whenever the start menu
+-- switches preset.
+function Checkpoints.build(cfg, config)
   local gates
 
-  if override and override.checkpoints and #override.checkpoints > 0 then
+  if config and config.checkpoints and #config.checkpoints > 0 then
     gates = {}
     local prevProgress = nil
-    for i, cp in ipairs(override.checkpoints) do
+    for i, cp in ipairs(config.checkpoints) do
       gates[i] = buildGate(cp.progress, prevProgress, cfg, cp)
       prevProgress = cp.progress
     end
-  elseif override and override.checkpointCount then
-    gates = generateCount(math.max(1, math.floor(override.checkpointCount)), cfg)
+  elseif config and config.checkpointCount then
+    gates = generateCount(math.max(1, math.floor(config.checkpointCount)), cfg)
   else
-    local intervalM = (override and override.gateIntervalM) or cfg.GATE_INTERVAL_M
+    local intervalM = (config and config.gateIntervalM) or cfg.GATE_INTERVAL_M
     gates = generateByInterval(intervalM, cfg)
   end
 
   -- Events keyed by checkpoint number (1-based), for when positions aren't hand-placed.
-  for _, ev in ipairs(override and override.checkpointEvents or {}) do
+  for _, ev in ipairs(config and config.checkpointEvents or {}) do
     local gate = gates[ev.checkpoint]
     if gate then
       table.insert(gate.events, ev)
@@ -150,7 +178,7 @@ function Checkpoints.load(cfg)
     end
   end
 
-  return gates, override
+  return gates
 end
 
 -- Updates the signed distance for a gate and returns true exactly once, the frame the

@@ -1,0 +1,23 @@
+{
+  "name": "Ardennes Morning",
+  "laps": 2,
+  "difficultyMultiplier": 1.2,
+  "checkpointCount": 5,
+  "start": {
+    "time": "09:00",
+    "timeMultiplier": 15,
+    "weather": "Mist"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 2,
+      "weather": "Haze",
+      "transitionSeconds": 40
+    },
+    {
+      "checkpoint": 4,
+      "weather": "FewClouds",
+      "transitionSeconds": 40
+    }
+  ]
+}

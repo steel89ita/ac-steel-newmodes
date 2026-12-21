@@ -1,0 +1,14 @@
+{
+  "name": "Golden Moor",
+  "layouts": [
+    "layout_short"
+  ],
+  "laps": 6,
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 2,
+  "start": {
+    "time": "18:30",
+    "timeMultiplier": 30,
+    "weather": "FewClouds"
+  }
+}

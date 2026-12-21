@@ -1,0 +1,34 @@
+{
+  "name": "Dust Devil",
+  "layouts": [
+    "layout_int",
+    "layout_short"
+  ],
+  "laps": 2,
+  "difficultyMultiplier": 1.0,
+  "checkpointCount": 5,
+  "start": {
+    "time": "15:30",
+    "timeMultiplier": 5,
+    "weather": "Haze"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 3,
+      "weather": "BrokenClouds",
+      "transitionSeconds": 30
+    },
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "Thunderstorm",
+      "transitionSeconds": 30
+    },
+    {
+      "lap": 2,
+      "checkpoint": 4,
+      "weather": "BrokenClouds",
+      "transitionSeconds": 40
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "name": "Trasimeno Morning",
+  "laps": 6,
+  "difficultyMultiplier": 1.2,
+  "checkpointCount": 2,
+  "start": {
+    "time": "09:00",
+    "timeMultiplier": 15,
+    "weather": "Haze"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "FewClouds",
+      "transitionSeconds": 40
+    }
+  ]
+}

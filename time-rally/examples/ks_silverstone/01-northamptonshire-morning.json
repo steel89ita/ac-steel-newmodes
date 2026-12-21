@@ -1,0 +1,27 @@
+{
+  "name": "Northamptonshire Morning",
+  "layouts": [
+    "gp"
+  ],
+  "laps": 3,
+  "difficultyMultiplier": 1.2,
+  "checkpointCount": 4,
+  "start": {
+    "time": "09:00",
+    "timeMultiplier": 15,
+    "weather": "ScatteredClouds"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 3,
+      "weather": "BrokenClouds",
+      "transitionSeconds": 40
+    },
+    {
+      "lap": 2,
+      "checkpoint": 2,
+      "weather": "FewClouds",
+      "transitionSeconds": 40
+    }
+  ]
+}

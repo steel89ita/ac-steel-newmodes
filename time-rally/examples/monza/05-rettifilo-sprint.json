@@ -1,0 +1,12 @@
+{
+  "name": "Rettifilo Sprint",
+  "laps": 4,
+  "difficultyMultiplier": 1.4,
+  "checkpointCount": 5,
+  "speedBonusCount": 2,
+  "start": {
+    "time": "13:00",
+    "timeMultiplier": 10,
+    "weather": "Clear"
+  }
+}

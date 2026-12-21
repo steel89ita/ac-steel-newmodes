@@ -1,0 +1,35 @@
+{
+  "name": "GP Endurance",
+  "layouts": [
+    "a",
+    "a_rev"
+  ],
+  "laps": 5,
+  "difficultyMultiplier": 1.2,
+  "checkpointCount": 4,
+  "start": {
+    "time": "14:00",
+    "timeMultiplier": 30,
+    "weather": "FewClouds"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 3,
+      "checkpoint": 1,
+      "weather": "BrokenClouds",
+      "transitionSeconds": 60
+    },
+    {
+      "lap": 4,
+      "checkpoint": 1,
+      "weather": "LightRain",
+      "transitionSeconds": 40
+    },
+    {
+      "lap": 5,
+      "checkpoint": 2,
+      "weather": "Clear",
+      "transitionSeconds": 60
+    }
+  ]
+}

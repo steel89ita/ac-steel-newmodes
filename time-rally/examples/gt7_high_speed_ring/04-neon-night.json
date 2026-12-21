@@ -1,0 +1,17 @@
+{
+  "name": "Neon Night",
+  "layouts": [
+    "normal",
+    "normalendu",
+    "reverse",
+    "reverseendu"
+  ],
+  "laps": 5,
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 3,
+  "start": {
+    "time": "21:00",
+    "timeMultiplier": 1,
+    "weather": "Clear"
+  }
+}

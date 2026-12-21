@@ -1,0 +1,34 @@
+{
+  "name": "Murtal Marathon",
+  "layouts": [
+    "layout_gp",
+    "layout_national"
+  ],
+  "infinite": true,
+  "checkpointCount": 2,
+  "start": {
+    "time": "10:00",
+    "timeMultiplier": 60,
+    "weather": "FewClouds"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 3,
+      "checkpoint": 1,
+      "weather": "OvercastClouds",
+      "transitionSeconds": 60
+    },
+    {
+      "lap": 5,
+      "checkpoint": 1,
+      "weather": "Rain",
+      "transitionSeconds": 40
+    },
+    {
+      "lap": 7,
+      "checkpoint": 1,
+      "weather": "Clear",
+      "transitionSeconds": 60
+    }
+  ]
+}

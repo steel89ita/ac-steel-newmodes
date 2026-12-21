@@ -1,0 +1,18 @@
+{
+  "name": "Storm Front",
+  "laps": 1,
+  "difficultyMultiplier": 1.0,
+  "checkpointCount": 12,
+  "start": {
+    "time": "13:00",
+    "timeMultiplier": 5,
+    "weather": "OvercastClouds"
+  },
+
+  "checkpointEvents": [
+    { "checkpoint": 3, "weather": "LightRain", "transitionSeconds": 30 },
+    { "checkpoint": 6, "weather": "Rain", "transitionSeconds": 30 },
+    { "checkpoint": 8, "weather": "Thunderstorm", "transitionSeconds": 20 },
+    { "checkpoint": 11, "weather": "Drizzle", "transitionSeconds": 40 }
+  ]
+}

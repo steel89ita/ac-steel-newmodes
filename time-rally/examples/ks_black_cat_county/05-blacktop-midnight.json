@@ -1,0 +1,14 @@
+{
+  "name": "Blacktop Midnight",
+  "layouts": [
+    "layout_long"
+  ],
+  "laps": 1,
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 8,
+  "start": {
+    "time": "23:30",
+    "timeMultiplier": 1,
+    "weather": "Clear"
+  }
+}

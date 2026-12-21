@@ -1,0 +1,19 @@
+{
+  "name": "Endurance",
+  "infinite": false,
+  "laps": 3,
+  "difficultyMultiplier": 1.3,
+  "checkpointCount": 10,
+  "speedBonusCount": 3,
+  "start": {
+    "time": "10:00",
+    "timeMultiplier": 30,
+    "weather": "FewClouds"
+  },
+
+  "checkpointEvents": [
+    { "lap": 2, "checkpoint": 1, "weather": "OvercastClouds", "transitionSeconds": 40 },
+    { "lap": 3, "checkpoint": 1, "weather": "LightRain", "transitionSeconds": 30 },
+    { "lap": 3, "checkpoint": 6, "weather": "Clear", "transitionSeconds": 60 }
+  ]
+}

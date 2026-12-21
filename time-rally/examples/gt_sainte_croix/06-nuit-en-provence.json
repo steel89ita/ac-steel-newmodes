@@ -1,0 +1,10 @@
+{
+  "name": "Nuit en Provence",
+  "laps": 2,
+  "checkpointCount": 5,
+  "start": {
+    "time": "23:00",
+    "timeMultiplier": 1,
+    "weather": "Clear"
+  }
+}

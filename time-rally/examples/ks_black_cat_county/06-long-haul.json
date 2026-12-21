@@ -1,0 +1,29 @@
+{
+  "name": "Long Haul",
+  "layouts": [
+    "layout_long"
+  ],
+  "laps": 2,
+  "difficultyMultiplier": 1.3,
+  "checkpointCount": 8,
+  "speedBonusCount": 2,
+  "start": {
+    "time": "13:00",
+    "timeMultiplier": 20,
+    "weather": "Clear"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "Haze",
+      "transitionSeconds": 40
+    },
+    {
+      "lap": 2,
+      "checkpoint": 5,
+      "weather": "Clear",
+      "transitionSeconds": 40
+    }
+  ]
+}

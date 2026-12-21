@@ -2,7 +2,8 @@ Time Rally
 
 Chase a countdown through a chain of checkpoints spread along the track. Every checkpoint you
 cross extends your clock and adds to your score. Chain checkpoints quickly to build a combo
-multiplier, and overtake traffic along the way for bonus points. Colliding with traffic or
+multiplier, overtake traffic along the way for bonus points, and hit the Speed Bonuses on the
+long straights flat out for extra seconds. Colliding with traffic or
 cutting the grass costs you time and breaks your combo -- keep it clean and keep moving.
 
 Inspired by Gran Turismo 6's "Sierra Time Rally".

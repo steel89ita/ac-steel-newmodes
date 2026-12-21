@@ -1,0 +1,36 @@
+{
+  "name": "Reasonably Priced Marathon",
+  "infinite": true,
+  "checkpointCount": 3,
+  "start": {
+    "time": "09:00",
+    "timeMultiplier": 60,
+    "weather": "FewClouds"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 3,
+      "checkpoint": 1,
+      "weather": "OvercastClouds",
+      "transitionSeconds": 60
+    },
+    {
+      "lap": 5,
+      "checkpoint": 1,
+      "weather": "Drizzle",
+      "transitionSeconds": 40
+    },
+    {
+      "lap": 7,
+      "checkpoint": 1,
+      "weather": "BrokenClouds",
+      "transitionSeconds": 60
+    },
+    {
+      "lap": 9,
+      "checkpoint": 1,
+      "weather": "Clear",
+      "transitionSeconds": 60
+    }
+  ]
+}

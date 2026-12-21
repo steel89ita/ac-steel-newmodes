@@ -1,0 +1,11 @@
+{
+  "name": "Apricot Morning",
+  "laps": 3,
+  "difficultyMultiplier": 1.2,
+  "checkpointCount": 4,
+  "start": {
+    "time": "09:00",
+    "timeMultiplier": 20,
+    "weather": "FewClouds"
+  }
+}

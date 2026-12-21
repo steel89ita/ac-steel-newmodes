@@ -1,0 +1,21 @@
+{
+  "name": "Midnight Glen",
+  "layouts": [
+    "layout_long"
+  ],
+  "laps": 1,
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 8,
+  "start": {
+    "time": "22:30",
+    "timeMultiplier": 1,
+    "weather": "Clear"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 5,
+      "weather": "Mist",
+      "transitionSeconds": 40
+    }
+  ]
+}

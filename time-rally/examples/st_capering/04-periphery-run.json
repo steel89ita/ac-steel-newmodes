@@ -1,0 +1,15 @@
+{
+  "name": "Periphery Run",
+  "layouts": [
+    "periphery1",
+    "periphery2"
+  ],
+  "laps": 4,
+  "difficultyMultiplier": 1.3,
+  "checkpointCount": 3,
+  "start": {
+    "time": "12:00",
+    "timeMultiplier": 10,
+    "weather": "Clear"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Harvest Moon",
+  "laps": 4,
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 2,
+  "start": {
+    "time": "20:30",
+    "timeMultiplier": 1,
+    "weather": "Clear"
+  }
+}

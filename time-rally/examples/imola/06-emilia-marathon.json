@@ -1,0 +1,30 @@
+{
+  "name": "Emilia Marathon",
+  "infinite": true,
+  "checkpointCount": 4,
+  "start": {
+    "time": "11:00",
+    "timeMultiplier": 60,
+    "weather": "FewClouds"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "Haze",
+      "transitionSeconds": 60
+    },
+    {
+      "lap": 3,
+      "checkpoint": 1,
+      "weather": "LightRain",
+      "transitionSeconds": 40
+    },
+    {
+      "lap": 4,
+      "checkpoint": 1,
+      "weather": "Clear",
+      "transitionSeconds": 60
+    }
+  ]
+}

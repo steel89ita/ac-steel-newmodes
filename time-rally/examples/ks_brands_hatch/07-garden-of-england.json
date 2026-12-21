@@ -1,0 +1,34 @@
+{
+  "name": "Garden of England",
+  "layouts": [
+    "gp",
+    "indy"
+  ],
+  "infinite": true,
+  "checkpointCount": 2,
+  "start": {
+    "time": "11:00",
+    "timeMultiplier": 60,
+    "weather": "FewClouds"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 3,
+      "checkpoint": 1,
+      "weather": "OvercastClouds",
+      "transitionSeconds": 60
+    },
+    {
+      "lap": 5,
+      "checkpoint": 1,
+      "weather": "LightRain",
+      "transitionSeconds": 40
+    },
+    {
+      "lap": 7,
+      "checkpoint": 1,
+      "weather": "FewClouds",
+      "transitionSeconds": 60
+    }
+  ]
+}

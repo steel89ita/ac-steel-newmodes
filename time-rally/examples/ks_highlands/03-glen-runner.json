@@ -1,0 +1,26 @@
+{
+  "name": "Glen Runner",
+  "layouts": [
+    "layout_long"
+  ],
+  "laps": 1,
+  "difficultyMultiplier": 1.2,
+  "checkpointCount": 8,
+  "start": {
+    "time": "10:00",
+    "timeMultiplier": 10,
+    "weather": "ScatteredClouds"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 4,
+      "weather": "BrokenClouds",
+      "transitionSeconds": 40
+    },
+    {
+      "checkpoint": 7,
+      "weather": "FewClouds",
+      "transitionSeconds": 40
+    }
+  ]
+}

@@ -42,11 +42,15 @@ local HEADERS = {
   timeout = 'Time Up',
   crashed = 'Car Wrecked',
   maxDuration = 'Time Limit Reached',
-  pits = 'Returned to Pits',
+  pits = 'Out of track!',
 }
+-- Failed runs get their header in a red take on the count numerals' blue gradient.
+local FAILED = { timeout = true, crashed = true, pits = true }
 
 local COUNT_TOP = rgbm(0.78, 0.9, 1, 1)
 local COUNT_BOTTOM = rgbm(0.3, 0.58, 1, 1)
+local FAIL_TOP = rgbm(1, 0.8, 0.78, 1)
+local FAIL_BOTTOM = rgbm(1, 0.22, 0.18, 1)
 local MULT_COLOR = rgbm(0.86, 0.88, 0.92, 1)
 local BEST_COLOR = Style.TIERS[1].color
 
@@ -54,30 +58,10 @@ local function easeOut(t)
   return 1 - (1 - math.saturateN(t)) ^ 3
 end
 
-local function withAlpha(c, alpha)
-  return rgbm(c.r, c.g, c.b, c.mult * alpha)
-end
-
--- Style.drawText only fades plain text; gradient colours get the alpha baked in here so
--- chrome numerals fade in too.
-local function drawText(font, str, size, pos, color, alpha, s, gradientBottom)
-  if gradientBottom then
-    Style.drawText(font, str, size, pos, withAlpha(color, alpha), alpha, s, withAlpha(gradientBottom, alpha))
-  else
-    Style.drawText(font, str, size, pos, color, alpha, s)
-  end
-end
-
-local function drawRight(font, str, size, rightX, centerY, color, alpha, s, gradientBottom)
-  local m = Style.measure(font, str, size)
-  drawText(font, str, size, vec2(rightX - m.x, centerY - m.y * 0.5), color, alpha, s, gradientBottom)
-end
-
-local function drawCentered(font, str, size, cx, centerY, color, alpha, s, gradientBottom)
-  local m = Style.measure(font, str, size)
-  drawText(font, str, size, vec2(cx - m.x * 0.5, centerY - m.y * 0.5), color, alpha, s, gradientBottom)
-  return m
-end
+local withAlpha = Style.withAlpha
+local drawText = Style.drawFaded
+local drawRight = Style.drawRight
+local drawCentered = Style.drawCentered
 
 function Results.new(cfg)
   local self = {
@@ -90,13 +74,13 @@ function Results.new(cfg)
   local skipped = false
   local padHeld = true
 
-  -- r: computeResults() table; meta: { reason, tierLabel, infinite, isNewBest, laps,
+  -- r: computeResults() table; meta: { reason, tierLabel, infinite, lost, isNewBest, laps,
   -- distanceKm, elapsed }.
   function self:show(r, meta)
     info = meta
     info.total = r.total
     rows = { { label = 'Score', points = r.score } }
-    if not meta.infinite then
+    if not meta.infinite and not meta.lost then
       rows[#rows + 1] = { label = 'Time Remaining', count = r.timeLeft, mult = cfg.TIME_REMAINING_POINTS, points = r.timeLeftPoints }
     end
     rows[#rows + 1] = { label = 'Overtake Count', count = r.overtakes, mult = cfg.OVERTAKE_COUNT_POINTS, points = r.overtakePoints }
@@ -182,15 +166,15 @@ function Results.new(cfg)
     local cx = W * 0.5
     local fade = easeOut(t / FADE_IN)
 
-    ui.drawRectFilledMultiColor(vec2(0, 0), vec2(W, H), rgbm(0, 0, 0, 0.6 * fade), rgbm(0, 0, 0, 0.6 * fade),
-      rgbm(0, 0, 0, 0.35 * fade), rgbm(0, 0, 0, 0.35 * fade))
+    Style.drawBackdrop(W, H, fade)
 
     -- Header drops in from slightly above.
     local headerSize = 96 * s
     local headerStr = HEADERS[info.reason] or 'Results'
     local headerM = Style.measure(FONT_NUM, headerStr, headerSize)
+    local failed = FAILED[info.reason]
     drawText(FONT_NUM, headerStr, headerSize, vec2(cx - headerM.x * 0.5, 40 * s - (1 - fade) * 20 * s),
-      Style.CHROME_TOP, fade, s, Style.CHROME_BOTTOM)
+      failed and FAIL_TOP or Style.CHROME_TOP, fade, s, failed and FAIL_BOTTOM or Style.CHROME_BOTTOM)
 
     -- Breakdown rows.
     local rowsTop = 230 * s

@@ -1,0 +1,30 @@
+{
+  "name": "Umbria Marathon",
+  "infinite": true,
+  "checkpointCount": 2,
+  "start": {
+    "time": "11:00",
+    "timeMultiplier": 60,
+    "weather": "Clear"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 4,
+      "checkpoint": 1,
+      "weather": "Haze",
+      "transitionSeconds": 60
+    },
+    {
+      "lap": 7,
+      "checkpoint": 1,
+      "weather": "Mist",
+      "transitionSeconds": 60
+    },
+    {
+      "lap": 10,
+      "checkpoint": 1,
+      "weather": "Clear",
+      "transitionSeconds": 60
+    }
+  ]
+}

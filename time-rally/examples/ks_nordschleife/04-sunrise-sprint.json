@@ -1,0 +1,21 @@
+{
+  "name": "Sunrise Sprint",
+  "checkpointCount": 8,
+  "start": {
+    "time": "05:30",
+    "timeMultiplier": 30,
+    "weather": "Mist"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 3,
+      "weather": "Haze",
+      "transitionSeconds": 40
+    },
+    {
+      "checkpoint": 6,
+      "weather": "Clear",
+      "transitionSeconds": 40
+    }
+  ]
+}

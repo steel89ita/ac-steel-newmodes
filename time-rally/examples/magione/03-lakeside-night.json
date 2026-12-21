@@ -1,0 +1,19 @@
+{
+  "name": "Lakeside Night",
+  "laps": 6,
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 2,
+  "start": {
+    "time": "22:00",
+    "timeMultiplier": 1,
+    "weather": "Clear"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 4,
+      "checkpoint": 1,
+      "weather": "Mist",
+      "transitionSeconds": 40
+    }
+  ]
+}

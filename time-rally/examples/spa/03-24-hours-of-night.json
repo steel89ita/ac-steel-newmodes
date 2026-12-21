@@ -1,0 +1,19 @@
+{
+  "name": "24 Hours of Night",
+  "laps": 2,
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 5,
+  "start": {
+    "time": "23:00",
+    "timeMultiplier": 1,
+    "weather": "Clear"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 2,
+      "checkpoint": 3,
+      "weather": "Mist",
+      "transitionSeconds": 40
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "name": "Autumn Haze 1966",
+  "layouts": [
+    "full"
+  ],
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 7,
+  "start": {
+    "time": "17:00",
+    "timeMultiplier": 30,
+    "weather": "Haze"
+  }
+}
