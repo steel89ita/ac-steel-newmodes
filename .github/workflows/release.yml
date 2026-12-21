@@ -1,0 +1,63 @@
+# Creates a GitHub release when a mode is tagged, e.g. `time-rally-v0.4.0`.
+# The tag is `<mode folder>-v<version>`. The zip holds `new-modes/<mode>/...`,
+# ready to unzip into `assettocorsa/extension/lua/`.
+name: Release
+
+on:
+  push:
+    tags:
+      - '*-v[0-9]*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read tag
+        id: tag
+        run: |
+          tag="${GITHUB_REF_NAME}"
+          mode="${tag%-v*}"
+          version="${tag##*-v}"
+          [ -f "$mode/manifest.ini" ] || { echo "::error::No mode folder '$mode' (tag $tag)"; exit 1; }
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Check the version
+        run: |
+          mode='${{ steps.tag.outputs.mode }}'
+          version='${{ steps.tag.outputs.version }}'
+          manifest=$(sed -n 's/^[[:space:]]*VERSION[[:space:]]*=[[:space:]]*//p' "$mode/manifest.ini" | tr -d '\r ' | head -n1)
+          # "0.4" in the manifest is the same as 0.4.0
+          [ "$(echo "$manifest" | tr -cd . | wc -c)" -ge 2 ] || manifest="$manifest.0"
+          if [ "$manifest" != "$version" ]; then
+            echo "::error::Tag version $version does not match VERSION in $mode/manifest.ini ($manifest)"; exit 1
+          fi
+          grep -q "^## \[$version\]" "$mode/CHANGELOG.md" || { echo "::error::No [$version] section in $mode/CHANGELOG.md"; exit 1; }
+
+      - name: Build the zip and the notes
+        id: build
+        run: |
+          mode='${{ steps.tag.outputs.mode }}'
+          version='${{ steps.tag.outputs.version }}'
+          zip="$mode-$version.zip"
+          git archive --format=zip --prefix="new-modes/$mode/" -o "$zip" "HEAD:$mode"
+          awk -v v="$version" '
+            /^## \[/ { if (found) exit; if (index($0, "## [" v "]") == 1) { found = 1; next } }
+            found { print }
+          ' "$mode/CHANGELOG.md" | sed 's/\r$//' > notes.md
+          [ -s notes.md ] || { echo "::error::Empty release notes"; exit 1; }
+          echo "zip=$zip" >> "$GITHUB_OUTPUT"
+
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title=$(sed -n 's/^NAME[[:space:]]*=[[:space:]]*//p' '${{ steps.tag.outputs.mode }}/manifest.ini' | tr -d '\r' | head -n1)
+          gh release create "$GITHUB_REF_NAME" '${{ steps.build.outputs.zip }}' \
+            --title "${title:-${{ steps.tag.outputs.mode }}} ${{ steps.tag.outputs.version }}" \
+            --notes-file notes.md --verify-tag
