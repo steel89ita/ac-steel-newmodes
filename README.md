@@ -31,9 +31,6 @@ Each mode has a `settings.ini` for tweaking its behaviour. For Time Rally track 
 
 ## License
 
-Free to use with attribution, under the [SteelRacing Free Attribution License](LICENSE):
+Released under the [GNU General Public License v3.0](LICENSE) (GPL-3.0-or-later). You may use, share and modify it, including commercially, as long as any copy or modified version stays under the GPL with its source available and keeps the copyright notices, including the credit to SteelRacing.
 
-- Free to play, and videos or streams may be monetized, with credit to SteelRacing.
-- No re-uploads or repacks anywhere else: share the official link.
-- No reworks: modify for private use only, never publish modified versions.
-- No paid works using the source code or assets.
+Third-party material keeps its own terms, e.g. the Host Grotesk font and the Assetto Corsa content and CSP.

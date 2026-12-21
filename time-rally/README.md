@@ -67,7 +67,7 @@ Every other tunable keeps its default in `mode.lua` and can be added to `setting
 ## Credits
 
 - By SteelRacing ([Patreon](https://www.patreon.com/c/steelracing) · [YouTube](https://www.youtube.com/@SteelSimRacing)).
-- Licensed under the [SteelRacing Free Attribution License](../LICENSE): free with attribution, no re-uploads, no reworks, no paid use.
+- Licensed under the [GNU GPL v3.0](../LICENSE) (or later). Keep the credit to SteelRacing in any copy or modified version.
 - Uses the Host Grotesk font (`fonts/`).
 - Announcer clips are in `res/`. The originals they were loudness-matched from are in `res/original/`.
 

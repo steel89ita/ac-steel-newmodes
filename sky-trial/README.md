@@ -47,6 +47,6 @@ All options are in `settings.ini` and shown in Content Manager. With the start m
 ## Credits
 
 - By SteelRacing ([Patreon](https://www.patreon.com/c/steelracing) · [YouTube](https://www.youtube.com/@SteelSimRacing)).
-- Licensed under the [SteelRacing Free Attribution License](../LICENSE): free with attribution, no re-uploads, no reworks, no paid use.
+- Licensed under the [GNU GPL v3.0](../LICENSE) (or later). Keep the credit to SteelRacing in any copy or modified version.
 
 See [CHANGELOG.md](CHANGELOG.md) for the version history.
