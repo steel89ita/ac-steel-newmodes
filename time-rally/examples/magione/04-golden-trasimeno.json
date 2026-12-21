@@ -1,0 +1,9 @@
+{
+  "name": "Golden Trasimeno",
+  "checkpointCount": 2,
+  "start": {
+    "time": "18:45",
+    "timeMultiplier": 30,
+    "weather": "FewClouds"
+  }
+}

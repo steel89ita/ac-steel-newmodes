@@ -1,0 +1,28 @@
+{
+  "name": "Road to Vason",
+  "laps": 1,
+  "difficultyMultiplier": 1.2,
+  "checkpointCount": 9,
+  "start": {
+    "time": "09:00",
+    "timeMultiplier": 10,
+    "weather": "FewClouds"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 4,
+      "weather": "Haze",
+      "transitionSeconds": 40
+    },
+    {
+      "checkpoint": 7,
+      "weather": "Mist",
+      "transitionSeconds": 40
+    },
+    {
+      "checkpoint": 9,
+      "weather": "Clear",
+      "transitionSeconds": 40
+    }
+  ]
+}

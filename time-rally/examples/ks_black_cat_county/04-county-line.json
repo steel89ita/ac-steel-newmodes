@@ -1,0 +1,26 @@
+{
+  "name": "County Line",
+  "layouts": [
+    "layout_long"
+  ],
+  "laps": 1,
+  "difficultyMultiplier": 1.2,
+  "checkpointCount": 8,
+  "start": {
+    "time": "10:00",
+    "timeMultiplier": 10,
+    "weather": "FewClouds"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 4,
+      "weather": "Haze",
+      "transitionSeconds": 40
+    },
+    {
+      "checkpoint": 7,
+      "weather": "Clear",
+      "transitionSeconds": 40
+    }
+  ]
+}

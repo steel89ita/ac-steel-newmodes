@@ -1,0 +1,34 @@
+{
+  "name": "National Drizzle",
+  "layouts": [
+    "national"
+  ],
+  "laps": 6,
+  "difficultyMultiplier": 1.0,
+  "checkpointCount": 2,
+  "start": {
+    "time": "16:00",
+    "timeMultiplier": 5,
+    "weather": "OvercastClouds"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "Drizzle",
+      "transitionSeconds": 30
+    },
+    {
+      "lap": 4,
+      "checkpoint": 1,
+      "weather": "LightRain",
+      "transitionSeconds": 30
+    },
+    {
+      "lap": 6,
+      "checkpoint": 1,
+      "weather": "Drizzle",
+      "transitionSeconds": 30
+    }
+  ]
+}

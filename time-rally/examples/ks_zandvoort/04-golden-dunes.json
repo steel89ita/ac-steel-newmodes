@@ -1,0 +1,10 @@
+{
+  "name": "Golden Dunes",
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 3,
+  "start": {
+    "time": "19:00",
+    "timeMultiplier": 30,
+    "weather": "FewClouds"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "name": "Valley Haze",
+  "layouts": [
+    "layout_gp"
+  ],
+  "checkpointCount": 3,
+  "start": {
+    "time": "06:15",
+    "timeMultiplier": 30,
+    "weather": "Haze"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 2,
+      "weather": "FewClouds",
+      "transitionSeconds": 40
+    },
+    {
+      "checkpoint": 3,
+      "weather": "Clear",
+      "transitionSeconds": 40
+    }
+  ]
+}

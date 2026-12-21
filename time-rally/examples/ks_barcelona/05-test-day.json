@@ -1,0 +1,12 @@
+{
+  "name": "Test Day",
+  "laps": 5,
+  "difficultyMultiplier": 1.4,
+  "checkpointCount": 5,
+  "speedBonusCount": 1,
+  "start": {
+    "time": "13:00",
+    "timeMultiplier": 10,
+    "weather": "Clear"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "name": "Indy Evening",
+  "layouts": [
+    "indy"
+  ],
+  "laps": 6,
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 2,
+  "start": {
+    "time": "19:30",
+    "timeMultiplier": 20,
+    "weather": "BrokenClouds"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 3,
+      "checkpoint": 1,
+      "weather": "Drizzle",
+      "transitionSeconds": 30
+    },
+    {
+      "lap": 5,
+      "checkpoint": 1,
+      "weather": "BrokenClouds",
+      "transitionSeconds": 40
+    }
+  ]
+}

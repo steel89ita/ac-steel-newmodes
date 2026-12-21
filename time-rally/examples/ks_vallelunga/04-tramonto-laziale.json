@@ -1,0 +1,13 @@
+{
+  "name": "Tramonto Laziale",
+  "layouts": [
+    "extended_circuit",
+    "classic_circuit"
+  ],
+  "checkpointCount": 3,
+  "start": {
+    "time": "18:30",
+    "timeMultiplier": 30,
+    "weather": "Clear"
+  }
+}

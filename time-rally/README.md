@@ -52,7 +52,7 @@ They appear as tiles in filename order, after **Custom**. Custom uses generated 
 
 Options a preset leaves out stay your choice.
 
-[`examples/`](examples/) has ready-made presets for Sierra, Nordschleife, Lago Maggiore, Dragon Trail, Sainte Croix, Grand Valley, High Speed Ring, Autumn Ring, Cape Ring and Midfield. To install them, copy a track's folder to `content/tracks/<track>/extension/time-rally/`. [`examples/st_sierra/01-sierra-time-rally.json`](examples/st_sierra/01-sierra-time-rally.json) documents every key, including the weather names.
+[`examples/`](examples/) has ready-made presets for Sierra, Lago Maggiore, Dragon Trail, Sainte Croix, Grand Valley, High Speed Ring, Autumn Ring, Cape Ring, Midfield, Apricot Hill, Rome, Top Gear Test Track and the Kunos tracks with an AI line: Barcelona, Black Cat County, Brands Hatch, Drag, Highlands, Imola, Laguna Seca, Magione, Monza, Monza 1966, Mugello, Nordschleife, Nürburgring, Red Bull Ring, Silverstone, Silverstone 1967, Spa, Trento-Bondone, Vallelunga and Zandvoort. Drag and Trento-Bondone are point to point, so their presets are one lap with no Infinite. To install them, copy a track's folder to `content/tracks/<track>/extension/time-rally/`. [`examples/st_sierra/01-sierra-time-rally.json`](examples/st_sierra/01-sierra-time-rally.json) documents every key, including the weather names.
 
 ## Settings
 

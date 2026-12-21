@@ -1,0 +1,35 @@
+{
+  "name": "Northants Marathon",
+  "layouts": [
+    "gp",
+    "international",
+    "national"
+  ],
+  "infinite": true,
+  "checkpointCount": 3,
+  "start": {
+    "time": "11:00",
+    "timeMultiplier": 60,
+    "weather": "BrokenClouds"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 3,
+      "checkpoint": 1,
+      "weather": "Drizzle",
+      "transitionSeconds": 40
+    },
+    {
+      "lap": 5,
+      "checkpoint": 1,
+      "weather": "OvercastClouds",
+      "transitionSeconds": 60
+    },
+    {
+      "lap": 7,
+      "checkpoint": 1,
+      "weather": "FewClouds",
+      "transitionSeconds": 60
+    }
+  ]
+}

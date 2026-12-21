@@ -1,0 +1,36 @@
+{
+  "name": "Eifel Marathon",
+  "layouts": [
+    "layout_gp_a",
+    "layout_gp_b",
+    "layout_sprint_a",
+    "layout_sprint_b"
+  ],
+  "infinite": true,
+  "checkpointCount": 3,
+  "start": {
+    "time": "11:00",
+    "timeMultiplier": 60,
+    "weather": "FewClouds"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 3,
+      "checkpoint": 1,
+      "weather": "OvercastClouds",
+      "transitionSeconds": 60
+    },
+    {
+      "lap": 5,
+      "checkpoint": 1,
+      "weather": "LightRain",
+      "transitionSeconds": 40
+    },
+    {
+      "lap": 7,
+      "checkpoint": 1,
+      "weather": "Clear",
+      "transitionSeconds": 60
+    }
+  ]
+}

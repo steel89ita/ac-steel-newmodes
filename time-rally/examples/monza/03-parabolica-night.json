@@ -1,0 +1,11 @@
+{
+  "name": "Parabolica Night",
+  "laps": 3,
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 4,
+  "start": {
+    "time": "22:00",
+    "timeMultiplier": 1,
+    "weather": "Clear"
+  }
+}

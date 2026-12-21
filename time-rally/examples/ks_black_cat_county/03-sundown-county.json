@@ -1,0 +1,14 @@
+{
+  "name": "Sundown County",
+  "layouts": [
+    "layout_int",
+    "layout_short"
+  ],
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 5,
+  "start": {
+    "time": "18:30",
+    "timeMultiplier": 30,
+    "weather": "FewClouds"
+  }
+}

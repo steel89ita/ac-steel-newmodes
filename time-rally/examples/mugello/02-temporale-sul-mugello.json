@@ -1,0 +1,30 @@
+{
+  "name": "Temporale sul Mugello",
+  "laps": 2,
+  "difficultyMultiplier": 1.0,
+  "checkpointCount": 4,
+  "start": {
+    "time": "16:00",
+    "timeMultiplier": 5,
+    "weather": "BrokenClouds"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 3,
+      "weather": "OvercastClouds",
+      "transitionSeconds": 30
+    },
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "Thunderstorm",
+      "transitionSeconds": 30
+    },
+    {
+      "lap": 2,
+      "checkpoint": 4,
+      "weather": "Drizzle",
+      "transitionSeconds": 40
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "name": "First Snow",
+  "laps": 1,
+  "difficultyMultiplier": 1.0,
+  "checkpointCount": 9,
+  "start": {
+    "time": "07:30",
+    "timeMultiplier": 10,
+    "weather": "OvercastClouds"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 5,
+      "weather": "Mist",
+      "transitionSeconds": 40
+    },
+    {
+      "checkpoint": 7,
+      "weather": "LightSnow",
+      "transitionSeconds": 30
+    },
+    {
+      "checkpoint": 9,
+      "weather": "Snow",
+      "transitionSeconds": 30
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "International Sprint",
+  "layouts": [
+    "international"
+  ],
+  "laps": 6,
+  "difficultyMultiplier": 1.3,
+  "checkpointCount": 2,
+  "speedBonusCount": 1,
+  "start": {
+    "time": "12:00",
+    "timeMultiplier": 10,
+    "weather": "FewClouds"
+  }
+}

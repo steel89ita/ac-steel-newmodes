@@ -1,0 +1,30 @@
+{
+  "name": "Woodcote in the Rain",
+  "laps": 2,
+  "difficultyMultiplier": 1.0,
+  "checkpointCount": 4,
+  "start": {
+    "time": "15:00",
+    "timeMultiplier": 5,
+    "weather": "OvercastClouds"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 3,
+      "weather": "LightRain",
+      "transitionSeconds": 30
+    },
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "Rain",
+      "transitionSeconds": 30
+    },
+    {
+      "lap": 2,
+      "checkpoint": 3,
+      "weather": "Drizzle",
+      "transitionSeconds": 40
+    }
+  ]
+}

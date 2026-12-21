@@ -1,0 +1,11 @@
+{
+  "name": "Airfield Sunset",
+  "laps": 4,
+  "difficultyMultiplier": 1.1,
+  "checkpointCount": 3,
+  "start": {
+    "time": "18:00",
+    "timeMultiplier": 20,
+    "weather": "FewClouds"
+  }
+}

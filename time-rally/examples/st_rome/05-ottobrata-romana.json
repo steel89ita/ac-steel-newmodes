@@ -1,0 +1,24 @@
+{
+  "name": "Ottobrata Romana",
+  "laps": 3,
+  "difficultyMultiplier": 1.2,
+  "checkpointCount": 4,
+  "start": {
+    "time": "07:00",
+    "timeMultiplier": 20,
+    "weather": "Haze"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 3,
+      "weather": "FewClouds",
+      "transitionSeconds": 40
+    },
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "Clear",
+      "transitionSeconds": 40
+    }
+  ]
+}

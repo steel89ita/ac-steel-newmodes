@@ -1,0 +1,11 @@
+{
+  "name": "Runway by Night",
+  "laps": 5,
+  "difficultyMultiplier": 1.2,
+  "checkpointCount": 3,
+  "start": {
+    "time": "22:30",
+    "timeMultiplier": 1,
+    "weather": "Clear"
+  }
+}

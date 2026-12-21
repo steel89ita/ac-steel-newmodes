@@ -1,0 +1,33 @@
+{
+  "name": "Alpine Thunderstorm",
+  "layouts": [
+    "layout_gp"
+  ],
+  "laps": 3,
+  "difficultyMultiplier": 1.0,
+  "checkpointCount": 3,
+  "start": {
+    "time": "16:30",
+    "timeMultiplier": 5,
+    "weather": "BrokenClouds"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 3,
+      "weather": "OvercastClouds",
+      "transitionSeconds": 30
+    },
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "Thunderstorm",
+      "transitionSeconds": 30
+    },
+    {
+      "lap": 3,
+      "checkpoint": 2,
+      "weather": "LightRain",
+      "transitionSeconds": 40
+    }
+  ]
+}

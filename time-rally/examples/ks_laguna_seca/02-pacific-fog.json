@@ -1,0 +1,31 @@
+{
+  "name": "Pacific Fog",
+  "laps": 3,
+  "difficultyMultiplier": 1.0,
+  "checkpointCount": 3,
+  "start": {
+    "time": "07:00",
+    "timeMultiplier": 5,
+    "weather": "Fog"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "Mist",
+      "transitionSeconds": 40
+    },
+    {
+      "lap": 3,
+      "checkpoint": 1,
+      "weather": "Haze",
+      "transitionSeconds": 40
+    },
+    {
+      "lap": 3,
+      "checkpoint": 3,
+      "weather": "FewClouds",
+      "transitionSeconds": 40
+    }
+  ]
+}

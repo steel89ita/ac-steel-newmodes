@@ -1,0 +1,15 @@
+{
+  "name": "Junior Course",
+  "layouts": [
+    "junior"
+  ],
+  "laps": 6,
+  "difficultyMultiplier": 1.3,
+  "checkpointCount": 2,
+  "speedBonusCount": 1,
+  "start": {
+    "time": "12:00",
+    "timeMultiplier": 10,
+    "weather": "Clear"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "name": "Strip Morning",
+  "laps": 1,
+  "difficultyMultiplier": 1.2,
+  "checkpointCount": 3,
+  "start": {
+    "time": "09:00",
+    "timeMultiplier": 10,
+    "weather": "FewClouds"
+  }
+}

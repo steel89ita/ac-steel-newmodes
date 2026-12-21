@@ -1,0 +1,40 @@
+{
+  "name": "Spa Weather",
+  "laps": 2,
+  "difficultyMultiplier": 1.0,
+  "checkpointCount": 5,
+  "start": {
+    "time": "14:00",
+    "timeMultiplier": 5,
+    "weather": "FewClouds"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 2,
+      "weather": "OvercastClouds",
+      "transitionSeconds": 30
+    },
+    {
+      "checkpoint": 3,
+      "weather": "HeavyRain",
+      "transitionSeconds": 20
+    },
+    {
+      "checkpoint": 5,
+      "weather": "LightRain",
+      "transitionSeconds": 30
+    },
+    {
+      "lap": 2,
+      "checkpoint": 2,
+      "weather": "Clear",
+      "transitionSeconds": 40
+    },
+    {
+      "lap": 2,
+      "checkpoint": 4,
+      "weather": "Rain",
+      "transitionSeconds": 20
+    }
+  ]
+}

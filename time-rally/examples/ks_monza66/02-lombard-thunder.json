@@ -1,0 +1,39 @@
+{
+  "name": "Lombard Thunder",
+  "layouts": [
+    "full"
+  ],
+  "laps": 2,
+  "difficultyMultiplier": 1.0,
+  "checkpointCount": 7,
+  "start": {
+    "time": "16:00",
+    "timeMultiplier": 5,
+    "weather": "OvercastClouds"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 5,
+      "weather": "Drizzle",
+      "transitionSeconds": 30
+    },
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "Rain",
+      "transitionSeconds": 30
+    },
+    {
+      "lap": 2,
+      "checkpoint": 3,
+      "weather": "HeavyRain",
+      "transitionSeconds": 20
+    },
+    {
+      "lap": 2,
+      "checkpoint": 6,
+      "weather": "LightRain",
+      "transitionSeconds": 40
+    }
+  ]
+}

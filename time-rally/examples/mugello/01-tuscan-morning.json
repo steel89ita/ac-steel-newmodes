@@ -1,0 +1,23 @@
+{
+  "name": "Tuscan Morning",
+  "laps": 3,
+  "difficultyMultiplier": 1.2,
+  "checkpointCount": 4,
+  "start": {
+    "time": "08:30",
+    "timeMultiplier": 15,
+    "weather": "Haze"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 2,
+      "weather": "FewClouds",
+      "transitionSeconds": 40
+    },
+    {
+      "checkpoint": 4,
+      "weather": "Clear",
+      "transitionSeconds": 40
+    }
+  ]
+}

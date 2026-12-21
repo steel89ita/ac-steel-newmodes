@@ -1,0 +1,30 @@
+{
+  "name": "Ardennes Marathon",
+  "infinite": true,
+  "checkpointCount": 5,
+  "start": {
+    "time": "10:00",
+    "timeMultiplier": 60,
+    "weather": "ScatteredClouds"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "Rain",
+      "transitionSeconds": 40
+    },
+    {
+      "lap": 3,
+      "checkpoint": 1,
+      "weather": "OvercastClouds",
+      "transitionSeconds": 60
+    },
+    {
+      "lap": 4,
+      "checkpoint": 1,
+      "weather": "FewClouds",
+      "transitionSeconds": 60
+    }
+  ]
+}

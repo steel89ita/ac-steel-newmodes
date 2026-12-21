@@ -1,0 +1,12 @@
+{
+  "name": "Kemmel Sprint",
+  "laps": 3,
+  "difficultyMultiplier": 1.4,
+  "checkpointCount": 6,
+  "speedBonusCount": 2,
+  "start": {
+    "time": "13:00",
+    "timeMultiplier": 10,
+    "weather": "FewClouds"
+  }
+}

@@ -1,0 +1,36 @@
+{
+  "name": "Sea Squall",
+  "laps": 3,
+  "difficultyMultiplier": 1.0,
+  "checkpointCount": 3,
+  "start": {
+    "time": "15:30",
+    "timeMultiplier": 5,
+    "weather": "OvercastClouds"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 2,
+      "weather": "LightRain",
+      "transitionSeconds": 30
+    },
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "HeavyRain",
+      "transitionSeconds": 20
+    },
+    {
+      "lap": 3,
+      "checkpoint": 1,
+      "weather": "Rain",
+      "transitionSeconds": 30
+    },
+    {
+      "lap": 3,
+      "checkpoint": 3,
+      "weather": "BrokenClouds",
+      "transitionSeconds": 40
+    }
+  ]
+}

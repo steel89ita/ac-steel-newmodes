@@ -1,0 +1,22 @@
+{
+  "name": "High Desert Morning",
+  "layouts": [
+    "layout_int",
+    "layout_short"
+  ],
+  "laps": 2,
+  "difficultyMultiplier": 1.2,
+  "checkpointCount": 5,
+  "start": {
+    "time": "08:30",
+    "timeMultiplier": 15,
+    "weather": "Clear"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 3,
+      "weather": "Haze",
+      "transitionSeconds": 40
+    }
+  ]
+}

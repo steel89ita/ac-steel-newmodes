@@ -23,7 +23,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Layouts.** A preset can be limited to some of a track's layouts (`layouts`, e.g. `["a", "a_rev"]`). Without it, it shows on every layout.
 - **Example presets** in `examples/`, with laps and checkpoints matched to each layout's length:
   - six for Sierra: Sierra Time Rally, Golden Hour, Night Run, Storm Front, Misty Dawn and Endurance;
-  - six or seven each for Nordschleife, Lago Maggiore, Dragon Trail, Sainte Croix, Grand Valley, High Speed Ring, Autumn Ring, Cape Ring and Midfield.
+  - six or seven each for Nordschleife, Lago Maggiore, Dragon Trail, Sainte Croix, Grand Valley, High Speed Ring, Autumn Ring, Cape Ring, Midfield, Apricot Hill, Rome and Top Gear Test Track;
+  - six to eight each for Barcelona, Black Cat County, Brands Hatch, Highlands, Imola, Laguna Seca, Magione, Monza, Monza 1966, Mugello, Nürburgring, Red Bull Ring, Silverstone, Silverstone 1967, Spa, Vallelunga and Zandvoort;
+  - point-to-point runs, always one lap and never Infinite: five for Trento-Bondone and three for Drag.
 - **"Get Ready".** The announcer says "Get Ready" (`res/get_ready.mp3`) as the launch begins. The pause before "3" is now 2.3 s (was 1.5 s), so it finishes first.
 
 ### Changed
@@ -34,6 +36,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - **Countdown:** the 3-2-1 countdown also holds the car when the AI is driving it (autopilot), not only under your own controls. It's released at START as usual.
 - **Announcer:** a missing clip is skipped (logged once) instead of trying to play it.
 - **`settings.ini`:** the "Track override" section is now "Track presets".
+- **Loading screen:** new background image (`loading.png`, replacing `loading.jpg`).
 
 ### Removed
 - The single per-track `extension/time-rally.json` is no longer read. To keep one as a preset, move it into `extension/time-rally/` (any file name).

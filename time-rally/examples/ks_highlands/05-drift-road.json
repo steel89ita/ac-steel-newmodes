@@ -1,0 +1,28 @@
+{
+  "name": "Drift Road",
+  "layouts": [
+    "layout_drift"
+  ],
+  "laps": 3,
+  "difficultyMultiplier": 1.2,
+  "checkpointCount": 4,
+  "start": {
+    "time": "11:30",
+    "timeMultiplier": 10,
+    "weather": "FewClouds"
+  },
+  "checkpointEvents": [
+    {
+      "lap": 2,
+      "checkpoint": 1,
+      "weather": "Drizzle",
+      "transitionSeconds": 30
+    },
+    {
+      "lap": 3,
+      "checkpoint": 1,
+      "weather": "FewClouds",
+      "transitionSeconds": 40
+    }
+  ]
+}

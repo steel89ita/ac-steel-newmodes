@@ -1,0 +1,26 @@
+{
+  "name": "Highland Mist",
+  "layouts": [
+    "layout_int"
+  ],
+  "laps": 2,
+  "difficultyMultiplier": 1.2,
+  "checkpointCount": 6,
+  "start": {
+    "time": "08:00",
+    "timeMultiplier": 15,
+    "weather": "Mist"
+  },
+  "checkpointEvents": [
+    {
+      "checkpoint": 3,
+      "weather": "Haze",
+      "transitionSeconds": 40
+    },
+    {
+      "checkpoint": 5,
+      "weather": "FewClouds",
+      "transitionSeconds": 40
+    }
+  ]
+}
