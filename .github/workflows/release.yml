@@ -44,7 +44,7 @@ jobs:
         run: |
           mode='${{ steps.tag.outputs.mode }}'
           version='${{ steps.tag.outputs.version }}'
-          zip="$mode-$version.zip"
+          zip="steelracing-$mode-$version.zip"
           git archive --format=zip --prefix="new-modes/$mode/" -o "$zip" "HEAD:$mode"
           awk -v v="$version" '
             /^## \[/ { if (found) exit; if (index($0, "## [" v "]") == 1) { found = 1; next } }
