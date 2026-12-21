@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-21
+
 ### Added
 - **License:** released under the GNU GPL v3.0 or later (`LICENSE` at the repo root). The author is now SteelRacing.
 - **Speed Bonuses.** Crossing one at 150 km/h or more adds 1 second (`SPEED_BONUS_TIME`, `SPEED_BONUS_MIN_KMH`). They pay again every lap and keep their full time in Infinite.

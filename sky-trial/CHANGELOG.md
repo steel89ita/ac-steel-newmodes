@@ -5,6 +5,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-21
+
 ### Added
 - **License:** released under the GNU GPL v3.0 or later (`LICENSE` at the repo root). The author is now SteelRacing.
 - **Weather pill.** Each change drops a pill in from above the screen to the top centre: a weather icon, the weather's name, the time and the sun's azimuth (e.g. "Sunny • 14:30 • Azimuth 56°").
