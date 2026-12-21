@@ -25,8 +25,15 @@ Each mode has a `settings.ini` for tweaking its behaviour. For Time Rally track 
 
 ## Credits
 
-- Author: Cristian
+- Author: **SteelRacing**
+  - Patreon: <https://www.patreon.com/c/steelracing>
+  - YouTube: <https://www.youtube.com/@SteelSimRacing>
 
 ## License
 
-To be decided.
+Free to use with attribution, under the [SteelRacing Free Attribution License](LICENSE):
+
+- Free to play, and videos or streams may be monetized, with credit to SteelRacing.
+- No re-uploads or repacks anywhere else: share the official link.
+- No reworks: modify for private use only, never publish modified versions.
+- No paid works using the source code or assets.

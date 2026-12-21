@@ -4,6 +4,7 @@ Custom Assetto Corsa game modes (Lua, CSP `new-modes`). This repo lives at `asse
 
 ## Layout
 - `README.md`: repo overview and installation, linking to each mode's own docs. `TODO.md`: open work for all modes.
+- `LICENSE`: SteelRacing Free Attribution License (free with attribution; no re-uploads, reworks or paid use). The author is always SteelRacing, never a personal name; Patreon <https://www.patreon.com/c/steelracing>, YouTube <https://www.youtube.com/@SteelSimRacing>.
 - `sky-trial/`: SkyTrial mode (`mode.lua`, `manifest.ini`, `settings.ini`, `description.txt`, `README.md`, `CHANGELOG.md`)
 - `time-rally/`: Time Rally mode, split into modules (`mode.lua` entry plus `hud`, `startmenu`, `presets`, `checkpoints`, `speedbonuses`, `markers`, `scoring`, `timer`, `effects`, ...), with `fonts/`, `res/` (announcer audio, loudness-matched; untouched originals in `res/original/`), `examples/` (track presets, one folder per track), `README.md` and `CHANGELOG.md`
 

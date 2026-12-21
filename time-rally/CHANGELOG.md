@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **License:** released under the SteelRacing Free Attribution License (`LICENSE` at the repo root). The author is now SteelRacing.
 - **Speed Bonuses.** Crossing one at 150 km/h or more adds 1 second (`SPEED_BONUS_TIME`, `SPEED_BONUS_MIN_KMH`). They pay again every lap and keep their full time in Infinite.
   - They are placed automatically late on the longest straights, one per 10 km of track: 1 to 3, so three on a 27 km track and one on short courses.
   - Each one is at least 500 m from any checkpoint or the start line (`SPEED_BONUS_MIN_CHECKPOINT_GAP_M`) and 2 km from the others. A bonus with no such spot is left out, and none goes on the first straight after the start line.

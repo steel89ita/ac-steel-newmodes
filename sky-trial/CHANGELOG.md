@@ -6,6 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **License:** released under the SteelRacing Free Attribution License (`LICENSE` at the repo root). The author is now SteelRacing.
 - **Weather pill.** Each change drops a pill in from above the screen to the top centre: a weather icon, the weather's name, the time and the sun's azimuth (e.g. "Sunny • 14:30 • Azimuth 56°").
   - Icons are drawn per weather and animate gently; at night the sun becomes a moon and Clear reads "Clear" instead of "Sunny".
   - Time and azimuth follow the blend live, and a line along the bottom fills as the new sky blends in.

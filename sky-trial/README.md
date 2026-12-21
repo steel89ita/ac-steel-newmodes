@@ -44,4 +44,9 @@ All options are in `settings.ini` and shown in Content Manager. With the start m
 | `TIME_MODE` | How the time changes: `RANDOM`, `PROGRESSIVE` (forward by `TIME_STEP` hours) or `SIMILAR` (within `TIME_SPREAD` hours of the current time) |
 | `CHANGE_SUN` | Change the sun's heading, between `SUN_FROM` and `SUN_TO` degrees |
 
+## Credits
+
+- By SteelRacing ([Patreon](https://www.patreon.com/c/steelracing) · [YouTube](https://www.youtube.com/@SteelSimRacing)).
+- Licensed under the [SteelRacing Free Attribution License](../LICENSE): free with attribution, no re-uploads, no reworks, no paid use.
+
 See [CHANGELOG.md](CHANGELOG.md) for the version history.
